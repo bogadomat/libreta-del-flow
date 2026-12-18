@@ -543,10 +543,21 @@ function task(a){const q=$('#q').value.trim(),{lines}=ctx(),topic=q||cur().title
     case'escuela':return{kind:'verse',escuela:true,prompt:`Escribí un "tema escuela" sobre "${need('Escribí un tema o una idea para el verso.')}": un verso que demuestra técnica mientras la nombra. 4 secciones de 4 barras. Cada sección arranca con un cambio de flow distinto, elegido entre: despacio, tresillos, staccato, doble tempo, acelera y frena, trap, hardcore. Las 4 barras de cada sección sostienen UNA misma rima (mismas últimas vocales, monorrima) y la rima cambia en la sección siguiente. Que lo que dicen las barras se note en cómo están escritas (si la sección es doble tempo, frases cargadas de sílabas; si es staccato, frases cortas y cortadas). Usá al menos un parónimo, una rima esdrújula y una referencia de cultura pop resignificada.`};
     case'g4':case'g8':case'g16':{const n=+a.slice(1);return{kind:'verse',bars:n,prompt:`Escribí ${n} barras sobre "${need('Escribí un tema o una idea para el verso.')}"${lines.length?', que sigan la letra que ya hay':''}. Dame ${n===16?(S.cfg.jurado?'2 versiones distintas':'1 versión'):(S.cfg.jurado?'3 versiones distintas':'2 versiones distintas')} de ${n} barras cada una.`}}}}
 function parse(t){const m=String(t).match(/\{[\s\S]*\}/);try{return JSON.parse(m?m[0]:t)}catch(e){return null}}
-async function callJSON(s,prompt,signal){let r=null;const o={cache:false,signal,modelTier:'complex'};
-  if(typeof s.json==='function'){try{r=await s.json(prompt,o)}catch(e){if(e&&e.code&&e.code!=='invalid_argument')throw e;r=null}}
-  if(!r||typeof r!=='object'){const x=await s(prompt,o);r=parse(x.text)}
-  return r}
+async function callJSON(s,prompt,signal){const o={cache:false,signal,modelTier:S.cfg.jurado?'complex':'default'};
+  if(typeof s.json==='function'){try{const r=await s.json(prompt,o);if(r&&typeof r==='object')return r;throw{code:'invalid_json'}}
+    catch(e){if(e&&e.code==='invalid_json'&&e.text){const r=parse(e.text);if(r)return r}throw e}}
+  const x=await s(prompt,o),r=parse(x.text);if(!r)throw{code:'invalid_json'};return r}
+function errMsg(e){if(e&&e.msg)return e.msg;const c=e&&e.code;
+  const M={refused:'Claude no quiso escribir eso tal como está planteado. Probá cambiando el enfoque o las palabras del tema.',
+    rate_limited:e&&e.reason==='usage_limit'?'Llegaste al límite de uso de tu cuenta de Claude por ahora. Probá más tarde.':'Muchos pedidos seguidos. Esperá un minuto y probá de nuevo.',
+    not_granted:'Para usar el socio tenés que darle permiso a la app: aparece un cartel la primera vez que lo usás.',
+    session_expired:'Se venció tu sesión de Claude. Volvé a iniciar sesión y probá de nuevo.',
+    invalid_json:'La respuesta llegó incompleta. Probá de nuevo o pedí menos barras.',
+    empty_completion:'Claude no devolvió nada. Probá con un pedido más corto.',
+    prompt_too_large:'El pedido quedó demasiado largo. Probá con una letra más corta.',
+    upstream_error:'Se cortó la conexión con Claude. Probá de nuevo.',
+    sampling_disabled:'La IA no está disponible para tu cuenta.'};
+  return(M[c]||'Algo falló. Probá de nuevo.')+(c?` (código: ${c})`:e&&e.message?` (detalle: ${e.message})`:'')}
 const normBars=b=>(Array.isArray(b)?b:String(b||'').split('\n')).flatMap(x=>String(x).split('\n')).map(x=>x.trim()).filter(Boolean);
 async function fix(s,v,p,ck,signal){
   const secTxt=v.secs?(()=>{let i=0;return'\nSecciones: '+v.secs.map(x=>{const t=`barras ${i+1}-${i+x.n} = ${x.flow}`;i+=x.n;return t}).join('; ')})():'';
@@ -554,11 +565,15 @@ async function fix(s,v,p,ck,signal){
   const r=await callJSON(s,pr,signal);const b=r?normBars(r.barras):[];
   return b.length===v.barras.length?{barras:b,juegos:Array.isArray(r.juegos)&&r.juegos.length?r.juegos.map(String):v.juegos,secs:v.secs}:null}
 let busy=null;
-function state(m){$('#out').innerHTML=`<p class="state">${esc(m)}</p>`}
+let tick=null;
+function state(m){const o=$('#out');o.replaceChildren();const p=el('p','state',m);o.appendChild(p);clearInterval(tick);
+  if(busy&&!busy.signal.aborted){const b=busy;b.t0=b.t0||Date.now();const sp=el('span','',' ');p.appendChild(sp);
+    const c=el('button','mini','Cancelar');c.onclick=()=>{if(busy===b){b.abort();busy=null}clearInterval(tick);o.replaceChildren(el('p','state','Cancelado.'))};o.appendChild(c);
+    const up=()=>{if(busy!==b){clearInterval(tick);return}const s=Math.round((Date.now()-b.t0)/1000);sp.textContent=` · ${s} s${s>150?' (está tardando más de lo normal; si no avanza, cancelá y probá de nuevo)':''}`};up();tick=setInterval(up,1000)}}
 async function run(a){let T;try{T=task(a)}catch(e){state(e.msg||'Falta algo.');return}
   if(T.kind==='completo'){songPanel();return}
   if(busy)busy.abort();const ctl=new AbortController();busy=ctl;
-  const s=await sampleP;if(!s){state('La ayuda con IA no está disponible acá. Abrí la app desde Claude para usarla.');return}
+  const s=await sampleP;if(!s){busy=null;state('La ayuda con IA no está disponible acá. Abrí la app desde Claude para usarla.');return}
   try{
     if(T.kind==='remix'){await runRemix(s,ctl);return}
     if(T.kind==='verse'){const {min,max}=range();const ck={min,max,pairs:!T.escuela&&T.bars>1,target:T.target,pairMin:G().pm};
@@ -586,7 +601,7 @@ async function run(a){let T;try{T=task(a)}catch(e){state(e.msg||'Falta algo.');r
     if(!items.length){state('No salió nada útil. Probá de nuevo.');return}
     $('#out').innerHTML='';items.forEach(x=>$('#out').appendChild(itemCard(x,'',a)))
   }catch(e){if(ctl.signal.aborted)return;busy=null;
-    state(e&&e.code==='rate_limited'?'Muchos pedidos seguidos. Esperá un toque y probá de nuevo.':e&&e.code==='not_granted'?'Para usar la ayuda tenés que darle permiso a la app.':'No salió. Probá de nuevo.')}}
+    state(errMsg(e))}}
 async function runRemix(s,ctl){const l=cur(),start=l.body,all=start.split('\n'),idx=[];all.forEach((x,i)=>{if(x.trim())idx.push(i)});
   const lines=idx.map(i=>all[i].trim());
   if(lines.length<2){state('Pegá o dictá la letra vieja en la hoja, una barra por línea, y tocá Remix de nuevo.');return}
@@ -657,9 +672,9 @@ function drawSt(){const el=$('#tc-st');if(!el)return;const L=labels(SG.secs),tot
   el.querySelectorAll('[data-n]').forEach(s=>s.onchange=()=>{SG.secs[+s.dataset.n].n=+s.value;drawSt()});
   el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{SG.secs.splice(+b.dataset.x,1);drawSt()})}
 async function goSong(opt){if(busy)busy.abort();const ctl=new AbortController();busy=ctl;const s=await sampleP;
-  if(!s){state('La ayuda con IA no está disponible acá. Abrí la app desde Claude para usarla.');return}
+  if(!s){busy=null;state('La ayuda con IA no está disponible acá. Abrí la app desde Claude para usarla.');return}
   try{await writeSong(s,ctl,opt)}catch(e){if(ctl.signal.aborted)return;busy=null;
-    state(e&&e.msg?e.msg:e&&e.code==='rate_limited'?'Muchos pedidos seguidos. Esperá un toque y probá de nuevo.':e&&e.code==='not_granted'?'Para usar la ayuda tenés que darle permiso a la app.':'Se cortó a mitad de camino. Probá de nuevo.')}}
+    state(errMsg(e))}}
 async function judge(s,vs,what,signal){if(vs.length<2)return vs;
   const pr=BASE+'\n\n'+ctx().c+`\n\nSos el jurado. Compará estas ${vs.length} versiones de ${what} y ordenalas de mejor a peor según: rimas (las que pide el género), juegos de palabras, coherencia de la idea, que suene humano y no a IA, que respete el género${S.perfil&&S.cfg.estilo?' y que suene al estilo del artista':''}.\n\n${vs.map((v,i)=>`Versión ${i+1}:\n${v.barras.join('\n')}`).join('\n\n')}\n\nRespondé SOLO JSON válido: {"orden":[números de versión, de mejor a peor],"motivo":"por qué ganó la primera, en una frase corta"}`;
   const r=await callJSON(s,pr,signal).catch(()=>null);let o=r&&Array.isArray(r.orden)?r.orden.map(n=>+n-1).filter(i=>i>=0&&i<vs.length):[];o=[...new Set(o)];vs.forEach((_,i)=>{if(!o.includes(i))o.push(i)});
