@@ -75,6 +75,7 @@ mark{background:var(--h);color:#1d1820;border-radius:3px;padding:0 1px;box-decor
 .hbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--bd);margin:8px 0}.hbar i{display:block;height:100%}
 .hl{font-size:14px;padding-left:18px;margin:4px 0}.kw p{font-size:13px;color:var(--acc2);margin:6px 0}.res label.sub{display:block;margin-top:8px}
 .steps{padding-left:20px;margin:6px 0 12px}.steps li{margin:6px 0}#profe h2{font:400 22px/1.1 'Permanent Marker',cursive;margin:0 0 8px}#profe .m{font-size:13px;color:var(--mute)}
+.toolrow{margin:0 0 8px;padding:8px;border:1px dashed var(--bd);border-radius:12px;background:var(--card)}.toolrow[hidden]{display:none}.toolrow .chip{min-height:38px;font-size:14px}
 .jg{font-size:14px;color:var(--mute);margin:4px 0}
 .ql{font-size:13px;margin:4px 0 8px;color:var(--acc2);font-weight:600}.ql.ok{color:var(--mute)}
 .lab{margin-left:8px;font-size:12px;color:var(--mute);white-space:nowrap}
@@ -155,6 +156,9 @@ input[type=range]{accent-color:var(--acc);width:100%}
             <button class="chip" id="m-bat" aria-pressed="false">Batalla escrita</button>
             <select class="chip" id="gen" aria-label="Género" style="padding-right:8px"></select>
             <button class="chip" id="vista" aria-pressed="false">Marcar rimas</button>
+            <button class="chip" id="tools" aria-expanded="false" aria-controls="toolrow">Herramientas ▾</button>
+          </div>
+          <div class="row toolrow" id="toolrow" hidden>
             <button class="chip" id="copiar">Copiar letra</button>
             <button class="chip" id="pdf">Bajar PDF</button>
             <button class="chip" id="b-flow">Para Flow Music</button>
@@ -439,7 +443,9 @@ function setMode(m,quiet){const l=cur();l.mode=m;$('#m-tema').setAttribute('aria
   $('#rival').hidden=m!=='batalla';if(m==='batalla'&&!quiet)$('#rival').open=true;renderActs();if(!quiet){l.up=Date.now();saveLetra(l.id)}}
 $('#gen').innerHTML=Object.entries(GEN).map(([k,g])=>`<option value="${k}">${g.n}</option>`).join('');
 $('#gen').addEventListener('change',e=>{const l=cur();l.gen=e.target.value;S.lastGen=l.gen;touch();renderActs();$('#out').innerHTML='';toast('Género: '+G().n)});
-$('#m-tema').onclick=()=>setMode('tema');$('#m-bat').onclick=()=>setMode('batalla');
+$('#m-tema').onclick=()=>setMode('tema');
+$('#tools').onclick=()=>{const r=$('#toolrow'),o=r.hidden;r.hidden=!o;$('#tools').setAttribute('aria-expanded',o);$('#tools').textContent=o?'Herramientas ▴':'Herramientas ▾'};
+['#copiar','#b-flow','#b-hue','#b-kit'].forEach(s=>$(s).addEventListener('click',()=>{$('#toolrow').hidden=true;$('#tools').setAttribute('aria-expanded','false');$('#tools').textContent='Herramientas ▾'}));$('#m-bat').onclick=()=>setMode('batalla');
 function touch(){const l=cur();l.up=Date.now();saveLetra(l.id)}
 $('#tit').addEventListener('input',e=>{cur().title=e.target.value;touch()});
 ed.addEventListener('input',()=>{cur().body=ed.value;touch();refresh()});
