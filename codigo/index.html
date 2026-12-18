@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Libreta del Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+/* VOICE: callejero, directo, de cuaderno de rapero; en argentino.
+   IDEA: la libreta rayada de rimas, marcada con resaltadores.
+   PICTURE: la hoja misma, con las rimas pintadas de colores.
+   COLOUR and TYPE: ciruela grafito + papel, resaltadores, rojo marcador; Permanent Marker + Archivo.
+   LAYOUT: hoja arriba, ayuda al costado (o abajo en el celu), beat fijo abajo. */
+:root{color-scheme:light dark;
+--bg:light-dark(#efe9df,#1d1820);--paper:light-dark(#fffdf6,#2a232e);--card:light-dark(#fff,#2f2834);
+--ink:light-dark(#1d1820,#f2ece5);--mute:light-dark(#655d6a,#ada3b2);--bd:light-dark(#dcd3c6,#43394a);
+--rule:light-dark(#d5e0ea,#3a3241);--margin:light-dark(#eaa3a3,#7b3b47);--acc:#e8432a;--acc2:light-dark(#c2361f,#ff6a4f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{padding:18px max(4vw,14px) 6px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:400 clamp(30px,6vw,46px)/1.05 'Permanent Marker',cursive;margin:0;transform:rotate(-1.5deg)}
+h1 span{color:var(--acc2)}
+#sync{font-size:13px;color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:8px max(4vw,14px);overflow-x:auto;border-bottom:1px solid var(--bd)}
+nav button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--bd);background:transparent;font-weight:600}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{max-width:1240px;margin:0 auto;padding:16px max(4vw,14px)}
+.view[hidden]{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}.side{position:sticky;top:72px}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.inp{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);font-size:16px;width:100%}
+.title{font:400 24px/1.2 'Permanent Marker',cursive;border:0;background:transparent;padding:4px 0;width:100%}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:var(--card);font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--acc);color:#fff;font-weight:800}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--bd);font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+.sheet{position:relative;background:var(--paper);border-radius:6px 14px 14px 6px;box-shadow:0 1px 0 var(--bd),0 14px 30px -18px #0006;padding:14px 14px 18px 52px;
+background-image:linear-gradient(90deg,transparent 40px,var(--margin) 40px,var(--margin) 42px,transparent 42px),repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);background-attachment:local}
+.sheet .stats{font-size:13px;color:var(--mute);margin:2px 0 6px}
+#ed{display:block;width:100%;min-height:420px;border:0;background:transparent;resize:vertical;font-size:17px;line-height:32px;padding:0;outline:none}
+#rv{font-size:17px;line-height:32px}
+.rl{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:6px;margin-left:-46px;min-height:32px}
+.rl .n{color:var(--mute);font-size:12px;text-align:right;padding-right:4px}
+.rl .sy{font-size:12px;color:var(--mute);white-space:nowrap}
+.rl .sy b{margin-left:6px;background:var(--acc);color:#fff;border-radius:6px;padding:1px 5px;font-weight:800}
+#legend{font-size:13px;color:var(--mute);margin:-2px 0 6px}
+.ir{text-decoration:underline;text-decoration-color:var(--h);text-decoration-thickness:3px;text-underline-offset:5px}
+mark{background:var(--h);color:#1d1820;border-radius:3px;padding:0 1px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.vr{font-size:16px;line-height:1.5;margin-bottom:6px}
+.vl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:2px 0}
+.vl .sy{font-size:12px;color:var(--mute);white-space:nowrap}
+.vl .sy b{margin-left:4px;background:var(--acc);color:#fff;border-radius:6px;padding:1px 5px}
+.fl{font:400 18px/1.2 'Permanent Marker',cursive;color:var(--acc2);margin:10px 0 2px}
+.rx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px dashed var(--bd);cursor:pointer}
+.rx input{width:22px;height:22px;accent-color:var(--acc);margin-top:2px}
+.ro{font-size:14px;color:var(--mute);text-decoration:line-through;text-decoration-color:var(--bd)}
+.rn{font-weight:600}
+.rp{font-size:13px;color:var(--acc2);margin-top:2px}
+.gtag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--acc);color:#fff;margin-right:4px}
+.tg{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:36px;cursor:pointer}.tg input{width:20px;height:20px;accent-color:var(--acc)}
+.win{font-size:13px;font-weight:700;color:var(--acc2);margin:0 0 6px}
+.fbb[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pf{border:1px dashed var(--bd);border-radius:12px;padding:10px 12px;margin:10px 0}.pfh{display:flex;justify-content:space-between;align-items:center;gap:8px}.pfr{margin:6px 0}.pill{border:1px solid var(--bd);border-radius:999px;padding:2px 8px;margin:0}.pf .m{font-size:13px;color:var(--mute);margin:6px 0 0}
+.fmr{display:flex;align-items:center;padding:2px 0 6px}.fm{display:inline-grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;width:min(100%,240px)}.fm i{height:9px;border-radius:2px;background:color-mix(in srgb,var(--bd) 60%,transparent)}.fm i.b{box-shadow:inset 0 0 0 1px var(--mute)}.fm i.o{background:var(--mute)}.fm i.s{background:var(--acc)}.fh{font-size:11px;color:var(--mute);margin-left:8px;white-space:nowrap}
+#legend .fx{display:block;font-size:12px;margin-top:4px}#legend .fx[hidden]{display:none}
+.ph{font:400 20px/1.1 'Permanent Marker',cursive;margin:0 0 6px}.res .m{font-size:13px;color:var(--mute)}
+.hbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--bd);margin:8px 0}.hbar i{display:block;height:100%}
+.hl{font-size:14px;padding-left:18px;margin:4px 0}.kw p{font-size:13px;color:var(--acc2);margin:6px 0}.res label.sub{display:block;margin-top:8px}
+.steps{padding-left:20px;margin:6px 0 12px}.steps li{margin:6px 0}#profe h2{font:400 22px/1.1 'Permanent Marker',cursive;margin:0 0 8px}#profe .m{font-size:13px;color:var(--mute)}
+.jg{font-size:14px;color:var(--mute);margin:4px 0}
+.ql{font-size:13px;margin:4px 0 8px;color:var(--acc2);font-weight:600}.ql.ok{color:var(--mute)}
+.lab{margin-left:8px;font-size:12px;color:var(--mute);white-space:nowrap}
+.warn{margin-top:12px;font-size:14px}
+.warn li{margin:4px 0}
+.warn .k{font-weight:800;color:var(--acc2)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.card h2{font:400 22px/1.1 'Permanent Marker',cursive;margin:0 0 8px}
+.lvl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0}
+.lvl .chip{width:100%}
+.desc{font-size:14px;color:var(--mute);margin:4px 0 10px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.res{border-top:1px solid var(--bd);padding:10px 0}
+.res p{margin:0 0 6px;white-space:pre-wrap}
+.res .ra{display:flex;gap:6px;flex-wrap:wrap}
+.res .ra button,.mini{min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--bd);background:transparent;font-size:14px;font-weight:600}
+.state{font-size:14px;color:var(--mute);padding:8px 0}
+details.rival{margin:8px 0;border:1px dashed var(--bd);border-radius:10px;padding:8px 12px;background:var(--card)}
+details.rival summary{font-weight:800;min-height:32px;cursor:pointer}
+details.rival label{display:block;font-size:14px;color:var(--mute);margin-top:8px}
+/* freestyle */
+.stage{background:var(--paper);border-radius:16px;padding:clamp(20px,5vw,48px);text-align:center;border:1px solid var(--bd)}
+.big{font:400 clamp(40px,11vw,88px)/1.05 'Permanent Marker',cursive;margin:12px 0;min-height:1.1em;overflow-wrap:anywhere}
+.clock{font-size:clamp(28px,7vw,44px);font-weight:800;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:9px;background:var(--bd);overflow:hidden;margin:12px auto 0;max-width:520px}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.sub{color:var(--mute);font-size:15px}
+.opts{display:grid;gap:12px;margin-top:16px}
+.opts label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
+/* lists */
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--bd)}
+.item .t{font-weight:600;overflow-wrap:anywhere}
+.item .m{font-size:13px;color:var(--mute)}
+.empty{color:var(--mute);padding:20px 0}
+/* beat bar */
+#beat{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--ink);color:var(--bg);padding:8px max(3vw,10px) calc(8px + env(safe-area-inset-bottom))}
+#beat .row{flex-wrap:nowrap}
+#beat select{flex:1;min-height:44px;border-radius:10px;border:0;padding:0 8px;background:color-mix(in srgb,var(--bg) 14%,var(--ink));color:var(--bg);font-size:15px}
+.round{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-weight:800;font-size:18px;display:grid;place-items:center}
+.round.s{background:color-mix(in srgb,var(--bg) 18%,var(--ink));color:var(--bg);font-size:15px}
+#btime{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.8}
+#panel{max-width:760px;margin:0 auto;padding:8px 0 4px}
+#panel[hidden]{display:none}
+#panel label{font-size:13px;opacity:.8}
+#panel .mini{color:var(--bg);border-color:color-mix(in srgb,var(--bg) 30%,var(--ink))}
+#panel .note{font-size:13px;opacity:.75;margin:6px 0}
+#takes .tk{display:flex;gap:6px;align-items:center;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--bg) 20%,var(--ink))}
+#takes .tk span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+input[type=range]{accent-color:var(--acc);width:100%}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--acc);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}.bar i{transition:none}}
+@media(max-width:600px){.sheet{padding-left:46px}.sheet{background-image:linear-gradient(90deg,transparent 34px,var(--margin) 34px,var(--margin) 36px,transparent 36px),repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px)}.rl{margin-left:-40px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>La Libreta <span>del Flow</span></h1>
+  <div id="sync">Cargando tus letras…</div>
+</header>
+<nav role="tablist">
+  <button role="tab" data-v="escribir" aria-selected="true">Escribir</button>
+  <button role="tab" data-v="free" aria-selected="false">Freestyle</button>
+  <button role="tab" data-v="ideas" aria-selected="false">Banco de ideas</button>
+  <button role="tab" data-v="beats" aria-selected="false">Beats</button>
+  <button role="tab" data-v="letras" aria-selected="false">Mis letras</button>
+</nav>
+<main>
+  <!-- ESCRIBIR -->
+  <section class="view" id="v-escribir">
+    <div class="grid">
+      <div>
+        <div class="sheet">
+          <input class="title" id="tit" placeholder="Título o tema" aria-label="Título o tema">
+          <div class="row" style="margin:4px 0 6px">
+            <button class="chip" id="m-tema" aria-pressed="true">Tema</button>
+            <button class="chip" id="m-bat" aria-pressed="false">Batalla escrita</button>
+            <select class="chip" id="gen" aria-label="Género" style="padding-right:8px"></select>
+            <button class="chip" id="vista" aria-pressed="false">Marcar rimas</button>
+            <button class="chip" id="copiar">Copiar letra</button>
+            <button class="chip" id="pdf">Bajar PDF</button>
+            <button class="chip" id="b-flow">Para Flow Music</button>
+            <button class="chip" id="b-hue">Huella de autoría</button>
+            <button class="chip" id="b-kit">Kit de registro</button>
+          </div>
+          <details class="rival" id="rival" hidden>
+            <summary>Datos del rival</summary>
+            <label for="r-n">Apodo</label><input class="inp" id="r-n" placeholder="Cómo le dicen">
+            <label for="r-d">Estilo y datos</label><textarea class="inp" id="r-d" rows="2" placeholder="De dónde es, cómo rapea, en qué liga anduvo…"></textarea>
+            <label for="r-s">Lo que dijo o hizo</label><textarea class="inp" id="r-s" rows="2" placeholder="Barras suyas, cosas que tiró, puntos flojos…"></textarea>
+          </details>
+          <div class="stats" id="stats">0 barras</div>
+          <textarea id="ed" spellcheck="false" placeholder="Escribí acá, una barra por línea." aria-label="Letra"></textarea>
+          <div id="legend" hidden>Resaltado: rima del final de la barra · subrayado: rima interna · <button class="mini" id="flowbtn" aria-pressed="false">Mapa de flow</button><span class="fx" hidden> Cada barra repartida pareja en un compás de 16 tiempos: los cuadros con borde son los golpes y los rojos, las sílabas acentuadas. Es aproximado: el flow real lo ponés vos.</span></div>
+          <div id="rv" hidden></div>
+        </div>
+        <div class="warn" id="warn"></div>
+      </div>
+      <aside class="side">
+        <div class="card">
+          <h2>Tu socio</h2>
+          <div class="row" style="margin-bottom:6px"><label class="tg"><input type="checkbox" id="cf-estilo"> Usar mi estilo</label><label class="tg"><input type="checkbox" id="cf-jur"> Jurado (mejor, más lento)</label></div>
+          <div class="lvl" role="group" aria-label="Cuánto te ayudo">
+            <button class="chip" data-l="chispa" aria-pressed="true">Chispa</button>
+            <button class="chip" data-l="socio" aria-pressed="false">Socio</button>
+            <button class="chip" data-l="ghost" aria-pressed="false">Ghost</button>
+          </div>
+          <p class="desc" id="ldesc"></p>
+          <input class="inp" id="q" placeholder="Palabra, idea o tema" aria-label="Palabra, idea o tema">
+          <div class="acts" id="acts"></div>
+          <div class="acts"><button class="btn ghost" id="revisar">Revisar mi letra</button></div>
+          <div id="out" aria-live="polite"></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- FREESTYLE -->
+  <section class="view" id="v-free" hidden>
+    <div class="stage">
+      <div class="sub" id="f-lab">Elegí el formato y dale</div>
+      <div class="big" id="f-word">¿Listo?</div>
+      <div class="clock" id="f-clock">1:00</div>
+      <div class="bar"><i id="f-bar"></i></div>
+      <div class="row" style="justify-content:center;margin-top:16px">
+        <button class="btn" id="f-go">Arrancar</button>
+        <button class="btn ghost" id="f-skip">Otra palabra</button>
+      </div>
+    </div>
+    <div class="opts">
+      <div><label>Formato</label>
+        <div style="margin-bottom:10px"><label for="f-gen">Género</label><select class="inp" id="f-gen"></select></div>
+        <div class="row" id="f-fmt">
+          <button class="chip" data-f="palabras" aria-pressed="true">Palabras</button>
+          <button class="chip" data-f="objetos" aria-pressed="false">Objetos</button>
+          <button class="chip" data-f="tematica" aria-pressed="false">Temática</button>
+          <button class="chip" data-f="4x4" aria-pressed="false">4x4</button>
+        </div></div>
+      <div class="row">
+        <div style="flex:1"><label for="f-dur">Duración</label><select class="inp" id="f-dur"><option value="30">30 segundos</option><option value="60" selected>1 minuto</option><option value="90">1:30</option><option value="120">2 minutos</option></select></div>
+        <div style="flex:1"><label for="f-int">Cada cuánto cambia</label><select class="inp" id="f-int"><option value="5">5 segundos</option><option value="10" selected>10 segundos</option><option value="15">15 segundos</option><option value="20">20 segundos</option></select></div>
+      </div>
+      <label class="row" style="color:var(--ink);font-size:16px"><input type="checkbox" id="f-beat" checked style="width:22px;height:22px;accent-color:var(--acc)"> Arrancar el beat con el cronómetro</label>
+      <p class="sub" id="f-help">En 4x4 se alternan entradas tuyas y del rival: el intervalo es lo que dura cada entrada.</p>
+    </div>
+  </section>
+
+  <!-- IDEAS -->
+  <section class="view" id="v-ideas" hidden>
+    <div class="card">
+      <h2>Banco de ideas</h2>
+      <p class="desc">Tirá acá palabras, frases o punchlines sueltos que se te ocurran en el día. Después los sumás a cualquier letra.</p>
+      <form class="row" id="i-form"><input class="inp" id="i-in" style="flex:1" placeholder="Se me ocurrió…" aria-label="Nueva idea"><button class="btn">Guardar</button></form>
+      <div id="i-list"></div>
+    </div>
+  </section>
+
+  <!-- BEATS -->
+  <section class="view" id="v-beats" hidden>
+    <div class="grid">
+      <div class="card">
+        <h2>Fábrica de MIDI</h2>
+        <p class="desc" id="bt-for"></p>
+        <div class="row"><div style="flex:1"><label class="sub" for="bt-gen">Género</label><select class="inp" id="bt-gen"></select></div><div style="width:110px"><label class="sub" for="bt-bpm">BPM</label><input class="inp" id="bt-bpm" type="number" min="50" max="200"></div></div>
+        <div style="margin-top:8px"><label class="sub" for="bt-key">Tonalidad</label><select class="inp" id="bt-key"></select></div>
+        <div class="sub" style="margin-top:10px">Estructura</div>
+        <div class="row" style="margin-top:4px"><button class="chip" data-bm="letra">Según mi letra</button><button class="chip" data-bm="std">Estándar</button></div>
+        <div class="row" id="bt-st" style="margin:10px 0"></div>
+        <p class="sub" id="bt-info"></p>
+        <div class="row"><button class="btn" id="bt-play">Escuchar</button><button class="btn ghost" id="bt-var">Otra variación</button></div>
+        <p class="sub" id="bt-now" aria-live="polite"></p>
+        <div class="row" style="margin-top:8px"><button class="btn" id="bt-zip">Bajar para Mixcraft (.zip)</button><button class="btn ghost" id="bt-wav">Cargar maqueta en la Libreta</button></div>
+        <p class="m" style="font-size:13px;color:var(--mute)">La vista previa usa sonidos simples del navegador. En Mixcraft, con sus instrumentos, suena mucho mejor.</p>
+      </div>
+      <div class="card" id="profe"></div>
+    </div>
+  </section>
+
+  <!-- LETRAS -->
+  <section class="view" id="v-letras" hidden>
+    <div class="card">
+      <h2>Mis letras</h2>
+      <div id="perfil" class="pf"></div>
+      <div class="row"><button class="btn" id="n-tema">Nueva letra</button><button class="btn ghost" id="n-bat">Nueva batalla</button></div>
+      <div class="row" id="l-filt" style="margin-top:12px"></div>
+      <div id="l-list"></div>
+    </div>
+  </section>
+</main>
+
+<div id="beat">
+  <div id="panel" hidden>
+    <div class="row" style="gap:12px">
+      <div style="flex:1"><label for="vol">Volumen del beat</label><input type="range" id="vol" min="0" max="1" step="0.05" value="0.8"></div>
+      <button class="mini" id="loop" aria-pressed="true">Loop: sí</button>
+    </div>
+    <div class="row" style="gap:8px;margin-top:6px">
+      <label for="bpm">Metrónomo (sin beat)</label>
+      <input class="inp" id="bpm" type="number" min="60" max="180" value="90" style="width:90px;min-height:36px;background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 30%,var(--ink))" aria-label="BPM">
+      <span style="font-size:13px;opacity:.8">BPM</span>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label class="mini" style="display:inline-flex;align-items:center;opacity:1">Cargar toma<input type="file" id="tkin" accept="audio/*" capture class="vh"></label>
+      <span class="note">Grabate con la grabadora del celu y escuchate arriba del beat.</span>
+    </div>
+    <div id="takes"></div>
+    <p class="note">Los beats y las tomas quedan mientras tengas la app abierta.</p>
+  </div>
+  <div class="row">
+    <label class="round s" title="Cargar beat" aria-label="Cargar beat">+<input type="file" id="bin" accept="audio/*" multiple class="vh"></label>
+    <select id="bsel" aria-label="Beat"><option value="">Metrónomo · cargá tus beats con +</option></select>
+    <span id="btime">0:00</span>
+    <button class="round" id="play" aria-label="Reproducir">▶</button>
+    <button class="round s" id="more" aria-label="Más opciones" aria-expanded="false">⋯</button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mkid=p=>p+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const GEN={
+  rap:{n:'Rap / boom bap',bpm:90,syl:[11,17],pm:3,hook:'rap',d:'Rap clásico y boom bap: barras densas, multisilábicas, punchlines, storytelling y técnica.'},
+  trap:{n:'Trap',bpm:140,syl:[7,12],pm:2,hook:'melo',d:'Trap argentino: frases cortas y con aire, flow con tresillos, ad-libs entre paréntesis (ey, yeah, uh) con moderación, noche, calle, plata, lealtad y traición contadas con detalles propios y no como ostentación genérica, estribillo pegadizo y repetitivo que se puede cantar con autotune. Valen la repetición y la asonancia; mejor si hay rimas internas.'},
+  drill:{n:'Drill',bpm:142,syl:[8,13],pm:3,hook:'rap',d:'Drill: tono oscuro y frío, frases cortantes con pausas, flow entrecortado que cae a contratiempo, imágenes crudas de calle narradas en primera persona, punchlines secos. La dureza está en la actitud y las imágenes: nada de amenazas a personas reales ni de glorificar la violencia.'},
+  cumbia:{n:'Cumbia / villera',bpm:96,syl:[7,11],pm:2,hook:'melo',d:'Cumbia y cumbia villera argentina: lenguaje de barrio, humor y picardía con doble sentido, historias de la esquina, la bailanta, el amor, el desamor y el aguante. Versos cantables de frases cortas, rima asonante simple y estribillo para corear con arenga (arriba las manos, y se mueve). La picardía va en el doble sentido, no en la grosería.'},
+  rkt:{n:'RKT',bpm:100,syl:[6,10],pm:2,hook:'melo',first:true,d:'RKT (cumbia con reggaetón, del conurbano): frases cortas y bailables, lunfardo bien actual, energía de previa y de joda, arengas al DJ y al barrio, ganchos cortos que se repiten, rima asonante, mucho ritmo y poca palabra.'},
+  regg:{n:'Reggaetón / perreo',bpm:94,syl:[7,11],pm:2,hook:'melo',first:true,d:'Reggaetón y perreo: estrofas cantadas o semirrapeadas que siguen el dembow, estribillo melódico que se repite y abre el tema, noche, baile, seducción y desamor, rima asonante, frases cortas y pegadizas. Seducción sí, contenido sexual explícito no.'},
+  rnb:{n:'R&B / melódico',bpm:75,syl:[8,13],pm:2,hook:'melo',d:'R&B y melódico: frases más largas y cantadas, emoción, romance o desamor con imágenes íntimas y concretas, rima suave (asonante) y un estribillo con melodía y una frase que se queda.'},
+  rock:{n:'Rap rock',bpm:100,syl:[9,15],pm:3,hook:'rap',d:'Rap rock: energía de banda, frases para gritar con fuerza, estribillo coreable de estadio, actitud rebelde, rimas fuertes y directas, imágenes potentes.'},
+  fusion:{n:'Fusión argentina',bpm:88,syl:[10,16],pm:2,hook:'auto',d:'Fusión argentina: rap con tango o folklore. Imágenes y vocabulario de esas tradiciones (arrabal, bandoneón, milonga, pampa, zamba, copla, chacarera) mezclados con la calle de hoy. La métrica puede ir en octosílabos o décimas cuando suma, y el estribillo puede cantarse como copla o zamba.'}};
+const FICHA={
+rap:`Recursos: multisilábicas largas, rimas internas, punchlines con doble sentido, storytelling con detalles concretos, cambios de flow anunciados, barras que demuestran lo que dicen. Estructura: estrofas de 16, estribillo rapeado de 8 con frase gancho, a veces sin estribillo (tema de barras). Referentes de oficio: Aczino, Santaflow, Don Aitor, Babo, Millonario, la escuela de batalla escrita argentina (Bazooka, La Tinta) y los raperos argentinos que salieron del freestyle como Trueno. Delata al novato: rimas de una vocal, relleno para llegar a la rima, clichés de "la calle" sin detalles propios.`,
+trap:`Recursos: el "fronteo" (contar que llegaste arriba desde abajo) pero con detalles propios y no genéricos; ad-libs cortos entre paréntesis; flow en tresillos; estribillo de 2 o 4 frases que se repite y se puede cantar con autotune; mezcla de rapeado y cantado; palabras sueltas en inglés solo si suenan naturales; personaje y narrativa propia. Estructura: intro corta, estribillo temprano, estrofas de 12 a 16, estribillo, puente melódico. Referentes de oficio (trap argentino): Duki, Cazzu, Khea, Paulo Londra, YSY A, Trueno, Nicki Nicole, Milo J, y Dillom para personaje y narrativa. Delata al novato: ostentación vacía (cadenas, autos) sin historia, demasiados ad-libs, estribillo largo que no pega, copiar el inglés del trap gringo.`,
+drill:`Recursos: frases cortas y cortantes con silencios, flow que entra y sale a contratiempo sobre 808 deslizados, tono frío y en primera persona, imágenes crudas pero concretas, punchlines secos de una línea, repetición hipnótica en el estribillo. Estructura: intro con tag o grito, estrofas de 16 a 24, estribillo corto y repetitivo, a veces sin puente. Referentes de oficio: Chicago drill (Chief Keef) y UK drill (Brixton) como origen, Pop Smoke para el drill de Brooklyn, Eladio Carrión y Chucky73 en el drill latino, y el drill argentino under que creció mucho desde 2021. Delata al novato: amenazas literales en vez de actitud, flow que cae siempre en el golpe, letras largas sin aire, glorificar la violencia.`,
+cumbia:`Recursos: crónica de barrio en primera persona, humor y picardía de doble sentido, arengas al público (arriba las manos, y se mueve, para la gente), presentaciones del grupo dentro del tema, estribillo simple de 2 a 4 líneas para corear, palabras de la villa y del conurbano, a veces denuncia social contada con ironía. Estructura: intro con arenga, estrofa de 8, estribillo, estrofa de 8, estribillo, solo de teclado o guitarra con arenga, estribillo final repetido. Referentes de oficio: Pablo Lescano y Damas Gratis, Pibes Chorros, Flor de Piedra (primer disco de cumbia villera), Los Gedes; y para la cumbia romántica, la historia de amor y desamor simple y directa. Delata al novato: frases largas que no se pueden cantar, rimas rebuscadas, grosería sin gracia, olvidarse de la arenga.`,
+rkt:`Recursos: ganchos de 2 a 4 palabras que se repiten, arengas al DJ y al barrio, nombrar la zona y la previa, lunfardo bien actual, frases que siguen el tresillo de cumbia sobre el dembow, "danzas" (pedidos de baile) en el estribillo, mención al productor o DJ. Estructura: arranca con el gancho o el estribillo, estrofas cortas de 8, estribillo, break para el baile, estribillo. Referentes de oficio: L-Gante, El Noba, Callejero Fino, La Joaqui, Kaleb Di Masi, DJ Tao, y productores como DT.Bilardo; el origen está en el boliche Rescate Bailable de San Martín. Delata al novato: estrofas largas y densas, rimas de rap técnico, poca arenga, sonar a reggaetón genérico sin barrio.`,
+regg:`Recursos: estribillo melódico que abre el tema y vuelve tres o cuatro veces, frases cortas que caen sobre el dembow, historia de una noche contada en escenas (la mirada, el baile, el después), pre-estribillo que sube la tensión, mezcla de canto y rap, nombre propio o apodo del artista como tag. Estructura: intro con tag, estribillo, estrofa de 8 a 16, pre-estribillo, estribillo, segunda estrofa, puente, estribillo final. Referentes de oficio: Vico C y DJ Playero como raíces, Daddy Yankee, Tego Calderón, Don Omar, Ivy Queen, y la nueva ola con Bad Bunny, J Balvin y Karol G; en Argentina, el cruce con trap y RKT. Delata al novato: estribillo sin melodía, letras explícitas sin gracia, estrofas largas de rap técnico, falta de pre-estribillo.`,
+rnb:`Recursos: vulnerabilidad y detalles íntimos (un mensaje, una foto, un olor), frases largas que respiran, melismas y repeticiones de una palabra, voz al frente y sin apuro, estribillo con una frase que se queda, preguntas sin respuesta. Estructura: estrofa, pre-estribillo, estribillo, estrofa, pre-estribillo, estribillo, puente emocional, estribillo final. Referentes de oficio: la escena de R&B argentino (Emme, Chita, Lara91k mezclando trap y R&B) y el lado melódico de Nicki Nicole y María Becerra. Delata al novato: frases de canción romántica de manual, rimas forzadas, demasiadas palabras para la melodía, falta de imagen concreta.`,
+rock:`Recursos: estribillo para gritar en estadio, frases de choque cortas, energía de banda (guitarras, distorsión), discurso frontal y contestatario, ironía y humor ácido, mezcla de rapeado y cantado gritado, coros de banda. Estructura: riff de intro, estrofa rapeada, estribillo gritado, estrofa, estribillo, puente con breakdown, estribillo final más fuerte. Referentes de oficio: Molotov (rap rock mexicano, frontal e irreverente), Illya Kuryaki and the Valderramas (rap y funk argentino), Santaflow en su lado rapero rockero, y la tendencia de Duki y Wos a tocar en vivo con sonido rockero y nu metal. Delata al novato: letras tibias, estribillo que no se puede gritar, rimas de rap técnico que se pierden con la banda.`,
+fusion:`Recursos: imágenes del tango (arrabal, farol, bandoneón, milonga, conventillo) y del folklore (pampa, zamba, copla, chacarera, cerro, vidala) mezcladas con la calle de hoy; versos citados o reinterpretados de la tradición como homenaje (sin copiar letras enteras); métrica de octosílabos o décimas cuando suma; orgullo latinoamericano y de barrio; estribillo cantado como copla. Estructura: intro con guiño a la tradición, estrofas rapeadas, estribillo cantado en estilo criollo, puente instrumental de bandoneón o guitarra, estribillo final. Referentes de oficio: Trueno ("Tierra Zanta" con Víctor Heredia, motivos de tango en su rap), el tango trap y el folklore con trap como corrientes, Facundo Cabral, Víctor Heredia y Gustavo Cerati como raíces que se citan. Delata al novato: postal turística del tango o el folklore sin calle actual, palabras de tradición metidas a la fuerza, perder el rap en el camino.`};
+
+const G=()=>GEN[(cur()&&cur().gen)||'rap']||GEN.rap;
+const genLine=()=>{const g=G(),k=(cur()&&cur().gen)||'rap';return`Género: ${g.n}. Estilo del género: ${g.d}\nFicha de experto del género (tomá el oficio de los referentes, nunca sus frases ni barras): ${FICHA[k]||FICHA.rap}`};
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Copiado')}catch(e){toast('No pude copiar')}}
+
+/* ---------- fonética (español rioplatense, seseo) ---------- */
+const STRONG='aeoáéó',ACCW='íú',VOW='aeiouáéíóúü',UN={'á':'a','é':'e','í':'i','ó':'o','ú':'u','ü':'u'};
+const un=c=>UN[c]||c;
+function prep(raw){let s=raw.replace(/([^c]|^)h/g,'$1');s=s.replace(/qu(?=[eéií])/g,'k').replace(/gu(?=[eéií])/g,'g');return s.replace(/y(?![aeiouáéíóú])/g,'i')}
+function nuclei(s){const out=[];let cur=null,prev='';
+  for(let i=0;i<s.length;i++){const c=s[i];
+    if(VOW.includes(c)){const brk=cur&&((STRONG.includes(c)&&STRONG.includes(prev))||ACCW.includes(c)||ACCW.includes(prev));
+      if(!cur||brk){cur={ch:[[c,i]]};out.push(cur)}else cur.ch.push([c,i]);prev=c}
+    else{cur=null;prev=''}}
+  for(const n of out){const m=n.ch.find(([c])=>STRONG.includes(c)||ACCW.includes(c))||n.ch[n.ch.length-1];n.v=un(m[0]);n.pos=m[1];n.mark=n.ch.some(([c])=>/[áéíóú]/.test(c))}
+  return out}
+const cache=new Map();
+function info(w){const raw=w.toLowerCase().replace(/[^a-záéíóúüñ]/g,'');if(!raw)return null;
+  if(cache.has(raw))return cache.get(raw);
+  const s=prep(raw),nuc=nuclei(s);let r;
+  if(!nuc.length)r={syl:0,raw};
+  else{let k=nuc.findIndex(n=>n.mark);
+    if(k<0)k=nuc.length<2?0:(/[aeiouns]$/.test(raw)?nuc.length-2:nuc.length-1);
+    const t=nuc.slice(k),as=t.map((n,j)=>{let v=n.v;if(j>0&&j===t.length-1){if(v==='i')v='e';if(v==='u')v='o'}return v}).join('');
+    let co=s.slice(nuc[k].pos).split('').map(un).join('');
+    co=co.replace(/v/g,'b').replace(/z/g,'s').replace(/c(?=[ei])/g,'s').replace(/ll/g,'y').replace(/c/g,'k').replace(/x/g,'ks');
+    r={syl:nuc.length,st:k,as,co,vs:nuc.map(n=>n.v).join(''),raw,key:as.length>1?'a:'+as:'c:'+co}}
+  cache.set(raw,r);return r}
+const sinal=(a,b)=>/[aeiouáéíóúy]$/.test(a)&&(/^h?[aeiouáéíóú]/.test(b)||b==='y')&&!/^h[iu][aeo]/.test(b);
+const STOP=new Set('que con por para una uno unos unas los las del como pero mas más este esta esto eso esa ese sos soy son hay muy les nos tan sin ella ellos vos yo mis tus sus ahí así cuando donde todo toda'.split(' '));
+const flat=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function paint(l,col){return l.parts.map(p=>{const c=p.k&&col[p.k];if(!c)return esc(p.tk);return p.soft?`<span class="ir" style="--h:${c}">${esc(p.tk)}</span>`:`<mark style="--h:${c}">${esc(p.tk)}</mark>`}).join('')}
+const HL=['#ffe14d','#ff8ccb','#5fdcec','#b2e664','#ffb057','#c4abff','#7eeec0','#ff9a85'];
+function analyze(text){
+  const lines=text.split('\n').map(t=>{if(/^\s*¡[^!¡\n]{1,40}!\s*$/.test(t))return{t,parts:[],ws:[],syl:0,end:null,vs:'',head:true};const parts=t.split(/(\s+)/).filter(x=>x!=='').map(tk=>({tk,inf:/\S/.test(tk)?info(tk):null}));
+    const ws=parts.filter(p=>p.inf&&p.inf.syl);let syl=0;const sp=[];
+    ws.forEach((p,i)=>{const n=p.inf.syl;for(let j=0;j<n;j++){const s=j===p.inf.st&&!(STOP.has(p.inf.raw)&&n===1);
+        if(j===0&&i>0&&sinal(ws[i-1].inf.raw,p.inf.raw)){sp[sp.length-1]=sp[sp.length-1]||s}else{sp.push(s);syl++}}});
+    const last=ws[ws.length-1];return{t,parts,ws,syl,sp,end:last?last.inf:null,vs:ws.map(p=>p.inf.vs).join('')}});
+  lines.forEach((l,i)=>{l.multi=0;if(!l.end)return;
+    for(let j=i-1;j>=Math.max(0,i-4);j--){const o=lines[j];if(!o.end||o.end.key!==l.end.key)continue;
+      let n=0;while(n<l.vs.length&&n<o.vs.length&&l.vs[l.vs.length-1-n]===o.vs[o.vs.length-1-n])n++;
+      if(n>=3){l.multi=Math.max(l.multi,n);o.span=Math.max(o.span||0,n)}}});
+  const cnt={},order=[];
+  lines.forEach(l=>{if(!l.end)return;const k=l.end.key;if(!(k in cnt)){cnt[k]=0;order.push(k)}cnt[k]++});
+  const col={};let ci=0;order.forEach(k=>{if(cnt[k]>1)col[k]=HL[ci++%HL.length]});
+  lines.forEach(l=>{if(!l.end||!col[l.end.key])return;const need=Math.max(l.multi,l.span||0,l.end.as.length);let acc=0;
+    for(let j=l.ws.length-1;j>=0&&acc<need;j--){const p=l.ws[j];p.k=l.end.key;p.end=true;acc+=p.inf.vs.length}});
+  lines.forEach((l,i)=>{const near=new Set();for(let j=Math.max(0,i-2);j<=Math.min(lines.length-1,i+2);j++){const e=lines[j].end;if(e&&col[e.key])near.add(e.key)}
+    l.ws.forEach(p=>{if(p.end||p.inf.raw.length<4||STOP.has(p.inf.raw))return;if(near.has(p.inf.key)){p.k=p.inf.key;p.soft=true}})});
+  return{lines,col}}
+
+/* ---------- clichés y rimas pobres ---------- */
+const CLICHES=['desde abajo','contra viento y marea','rey de la selva','fuego en las venas','la calle me crio','sigo de pie','brillar como una estrella','brillo como una estrella','real hasta la muerte','hasta el final','mente fria','como un leon','rompo el micro','no me importa lo que digan','el que sabe sabe','volar alto','vuelo alto','luz y oscuridad','tocar el cielo','nadie me para','corazon de piedra','paso a paso','lucha diaria','escupo fuego','sangre sudor','dia a dia','cumplir mis sue','alcanzar mis sue','a otro nivel','sin miedo a nada','dejar huella','mi propio camino','mas alla de','en lo mas alto'];
+const POOR=[['corazon','razon'],['amor','dolor'],['vida','herida'],['alma','calma'],['mente','gente'],['cielo','suelo'],['vida','salida']];
+function checks(text,an){const out=[];const lines=text.split('\n');
+  lines.forEach((l,i)=>{const f=flat(l);CLICHES.forEach(c=>{if(f.includes(c))out.push(['Cliché',`“${c.replace(/ sue$/,' sueños')}” en la barra ${i+1}. Buscale una imagen tuya.`])})});
+  const ends=an.lines.map(l=>l.end?flat(l.end.raw):'');
+  for(let i=0;i<ends.length;i++)for(let j=i+1;j<=Math.min(i+2,ends.length-1);j++){const a=ends[i],b=ends[j];if(!a||!b)continue;
+    const suf=['cion','sion','mente','ando','iendo','ado','ido'].find(x=>a.endsWith(x)&&b.endsWith(x)&&a!==b);
+    const pair=POOR.find(([x,y])=>(a===x&&b===y)||(a===y&&b===x));
+    if(a===b)out.push(['Rima repetida',`Barras ${i+1} y ${j+1} terminan en la misma palabra (“${a}”).`]);
+    else if(pair)out.push(['Rima gastada',`“${a}” con “${b}” (barras ${i+1} y ${j+1}). Ya la escuchó todo el mundo.`]);
+    else if(suf)out.push(['Rima fácil',`“${a}” con “${b}” (barras ${i+1} y ${j+1}): rimar por la terminación -${suf} queda pobre.`])}
+  return out}
+
+/* ---------- estado y guardado ---------- */
+const LS='libreta-flow-v1';
+let S={letras:{},ideas:[],cur:null,perfil:null,fb:{likes:[],dislikes:[]},cfg:{estilo:true,jurado:false,flow:false}};
+try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v&&v.letras)S=Object.assign(S,v)}catch(e){}
+S.fb=S.fb||{likes:[],dislikes:[]};S.fb.likes=S.fb.likes||[];S.fb.dislikes=S.fb.dislikes||[];S.cfg=Object.assign({estilo:true,jurado:false,flow:false,autor:{n:'',s:''}},S.cfg||{});S.cfg.autor=S.cfg.autor||{n:'',s:''};
+let col=null;const chains={};
+function setSync(m){$('#sync').textContent=m}
+function local(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function cloud(id,data){if(!col)return;chains[id]=(chains[id]||Promise.resolve()).then(()=>data===null?col.doc(id).delete():col.doc(id).set(data)).then(()=>setSync('Guardado en tu cuenta')).catch(e=>{setSync(e&&e.code==='quota_exceeded'?'Sin espacio en la nube: guardado en este celu':'Guardado en este celu')})}
+const debT={};
+function saveLetra(id,now){local();clearTimeout(debT[id]);const f=()=>{const l=S.letras[id];if(l)cloud(id,JSON.parse(JSON.stringify(l)))};if(now)f();else debT[id]=setTimeout(f,1200)}
+function saveIdeas(){local();cloud('ideas',{items:S.ideas})}
+function savePerfil(){local();cloud('perfil',S.perfil||{})}
+function saveFb(){S.fb.ts=Date.now();local();cloud('fb',S.fb)}
+function saveCfg(){S.cfg.ts=Date.now();local();cloud('cfg',S.cfg)}
+const cur=()=>S.letras[S.cur];
+function newLetra(mode,gen){const id=mkid('l');S.letras[id]={id,title:'',mode,gen:gen||S.lastGen||'rap',body:'',rival:{n:'',d:'',s:''},up:Date.now()};S.cur=id;saveLetra(id,true);return id}
+if(!S.cur||!S.letras[S.cur]){const ids=Object.values(S.letras).sort((a,b)=>b.up-a.up);if(ids.length)S.cur=ids[0].id;else newLetra('tema')}
+
+(async()=>{const C=window.claude;if(!C||!C.use){setSync('Guardado en este celu');return}
+  try{const [d,u]=await Promise.all([C.use('db'),C.use('user')]);if(!d||!u){setSync('Guardado en este celu');return}
+    const uid=await u.id();if(!uid){setSync('Guardado en este celu');return}
+    const c=d.collection('data/users/'+uid);
+    const t=setTimeout(()=>setSync('No llego a la nube: guardo en este celu'),10000);
+    const snap=await c.get();clearTimeout(t);col=c;
+    const seen=new Set();
+    snap.docs.forEach(doc=>{const v=doc.data();if(!v)return;
+      if(doc.id==='perfil'){if(v.resumen&&(!S.perfil||(v.ts||0)>(S.perfil.ts||0)))S.perfil=v}
+      else if(doc.id==='fb'){if((v.ts||0)>(S.fb.ts||0))S.fb=Object.assign({likes:[],dislikes:[]},v)}
+      else if(doc.id==='cfg'){if((v.ts||0)>(S.cfg.ts||0))S.cfg=Object.assign(S.cfg,v)}
+      else if(doc.id==='ideas'){const have=new Set(S.ideas.map(x=>x.id));(v.items||[]).forEach(x=>{if(x&&x.id&&!have.has(x.id))S.ideas.push(x)})}
+      else if(doc.id.startsWith('l-')){seen.add(doc.id);const l=S.letras[doc.id];if(!l||(v.up||0)>(l.up||0))S.letras[doc.id]=v;else if(l.up>(v.up||0))saveLetra(doc.id,true)}});
+    Object.keys(S.letras).forEach(id=>{if(!seen.has(id)&&S.letras[id].body)saveLetra(id,true)});
+    S.ideas.sort((a,b)=>b.ts-a.ts);saveIdeas();local();
+    const empty=Object.values(S.letras).filter(l=>!l.body&&!l.title&&l.id!==S.cur);empty.forEach(l=>{delete S.letras[l.id];cloud(l.id,null)});
+    setSync('Guardado en tu cuenta');loadEditor();renderIdeas();renderLetras();syncCfg();renderPerfil()}
+  catch(e){setSync('Guardado en este celu')}})();
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.v)));
+function showView(v){document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  if(v==='letras'){renderLetras();renderPerfil()}
+  if(v==='beats')renderBeatView();else if(typeof stopPrev==='function'&&PV.playing)stopPrev();if(v==='ideas')renderIdeas();window.scrollTo(0,0)}
+
+/* ---------- editor ---------- */
+const ed=$('#ed'),rv=$('#rv');let marking=false;
+function loadEditor(){const l=cur();$('#gen').value=l.gen||'rap';$('#tit').value=l.title||'';ed.value=l.body||'';$('#r-n').value=l.rival.n||'';$('#r-d').value=l.rival.d||'';$('#r-s').value=l.rival.s||'';setMode(l.mode,true);refresh()}
+function setMode(m,quiet){const l=cur();l.mode=m;$('#m-tema').setAttribute('aria-pressed',m==='tema');$('#m-bat').setAttribute('aria-pressed',m==='batalla');
+  $('#rival').hidden=m!=='batalla';if(m==='batalla'&&!quiet)$('#rival').open=true;renderActs();if(!quiet){l.up=Date.now();saveLetra(l.id)}}
+$('#gen').innerHTML=Object.entries(GEN).map(([k,g])=>`<option value="${k}">${g.n}</option>`).join('');
+$('#gen').addEventListener('change',e=>{const l=cur();l.gen=e.target.value;S.lastGen=l.gen;touch();renderActs();$('#out').innerHTML='';toast('Género: '+G().n)});
+$('#m-tema').onclick=()=>setMode('tema');$('#m-bat').onclick=()=>setMode('batalla');
+function touch(){const l=cur();l.up=Date.now();saveLetra(l.id)}
+$('#tit').addEventListener('input',e=>{cur().title=e.target.value;touch()});
+ed.addEventListener('input',()=>{cur().body=ed.value;touch();refresh()});
+[['#r-n','n'],['#r-d','d'],['#r-s','s']].forEach(([s,k])=>$(s).addEventListener('input',e=>{cur().rival[k]=e.target.value;touch()}));
+$('#vista').onclick=()=>{marking=!marking;$('#vista').setAttribute('aria-pressed',marking);ed.hidden=marking;rv.hidden=!marking;$('#legend').hidden=!marking;$('#vista').textContent=marking?'Volver a escribir':'Marcar rimas';refresh()};
+rv.addEventListener('click',()=>{if(marking)$('#vista').click()});
+function strip(sp){const N=sp.length,pos=sp.map((_,i)=>Math.min(15,Math.round(i*16/N))),cells=Array(16).fill(0);sp.forEach((s,i)=>{cells[pos[i]]=Math.max(cells[pos[i]],s?2:1)});
+  let hit=0;[0,4,8,12].forEach(b=>{if(sp.some((s,i)=>s&&Math.abs(pos[i]-b)<=1))hit++});
+  return`<span class="fm" aria-label="Acentos en ${hit} de 4 golpes">${cells.map((c,i)=>`<i class="${i%4===0?'b ':''}${c===2?'s':c===1?'o':''}"></i>`).join('')}</span><span class="fh">${hit}/4 golpes</span>`}
+$('#flowbtn').addEventListener('click',e=>{e.stopPropagation();S.cfg.flow=!S.cfg.flow;saveCfg();$('#flowbtn').setAttribute('aria-pressed',S.cfg.flow);$('#legend .fx').hidden=!S.cfg.flow;refresh()});
+$('#copiar').onclick=()=>{const l=cur();copy((l.title?l.title+'\n\n':'')+l.body)};
+function refresh(){const txt=ed.value;const an=analyze(txt);const bars=an.lines.filter(l=>l.ws.length);
+  const avg=bars.length?Math.round(bars.reduce((a,l)=>a+l.syl,0)/bars.length):0;
+  const multis=an.lines.filter(l=>l.multi).length;
+  $('#stats').textContent=bars.length?`${bars.length} barra${bars.length>1?'s':''} · ${avg} sílabas en promedio${multis?` · ${multis} con multisilábica`:''}`:'Todavía no hay barras';
+  if(marking){rv.innerHTML=an.lines.map((l,i)=>l.head?`<div class="fl">${esc(l.t.trim())}</div>`:`<div class="rl"><span class="n">${l.ws.length?i+1:''}</span><span class="tx">${paint(l,an.col)||'&nbsp;'}</span><span class="sy">${l.syl||''}${l.multi?`<b title="Rima multisilábica de ${l.multi} vocales">×${l.multi}</b>`:''}</span>${S.cfg.flow&&l.sp&&l.sp.length?`<span></span><span class="fmr">${strip(l.sp)}</span><span></span>`:''}</div>`).join('')}
+  const w=checks(txt,an);$('#warn').innerHTML=w.length?`<ul>${w.slice(0,8).map(([k,m])=>`<li><span class="k">${esc(k)}:</span> ${esc(m)}</li>`).join('')}</ul>`:''}
+
+/* ---------- socio con IA ---------- */
+const sampleP=(window.claude&&window.claude.use)?Promise.resolve(window.claude.use('sample')).catch(()=>null):Promise.resolve(null);
+let level='chispa';
+const LV={chispa:{d:'Solo ideas sueltas: rimas, imágenes y remates. La barra la armás vos.',a:[['rimas','Rimas'],['imagenes','Imágenes'],['remates','Remates'],['angulos','Ángulos de ataque','batalla']]},
+  socio:{d:'Te sigue la letra, te afila la última barra o te remixa una letra vieja con las mismas sílabas.',a:[['seguir','Seguir la letra'],['mejorar','Afilar última barra'],['remix','Remix de letra vieja']]},
+  ghost:{d:'Te tira versos enteros. Editalos y metele lo tuyo para que suenen a vos.',a:[['g4','4 barras'],['g8','8 barras'],['g16','16 barras'],['escuela','Tema escuela'],['completo','Tema completo']]}};
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{level=b.dataset.l;document.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderActs()});
+function renderActs(){const L=LV[level];$('#ldesc').textContent=L.d;const m=cur()?cur().mode:'tema';
+  $('#acts').innerHTML=L.a.filter(a=>!a[2]||a[2]===m).map(([k,t])=>`<button class="btn" data-a="${k}">${t}</button>`).join('');
+  $('#acts').querySelectorAll('button').forEach(b=>b.onclick=()=>run(b.dataset.a))}
+const BASE=`Sos el socio de escritura de un artista urbano argentino que hace rap, batalla escrita, freestyle, trap, drill, cumbia, RKT, reggaetón, R&B, rap rock y fusión, del nivel de las ligas argentinas (Bazooka, La Tinta). Escribís en español rioplatense con voseo (vos tenés, mirá, fijate), con lunfardo y jerga actual de la calle argentina, usados con naturalidad y sin meterlos a la fuerza. Respetá siempre el estilo del género que se indica.
+Prohibido: clichés de rap genérico (desde abajo, contra viento y marea, rey de la selva, fuego en las venas, la calle me crió, sigo de pie, brillar como estrella, real hasta la muerte, a otro nivel, dejar huella), rimas pobres (-ción con -ción, -mente con -mente, gerundio con gerundio, corazón/razón, amor/dolor, vida/herida, alma/calma, cielo/suelo), español neutro o de España (tú, vosotros, chaval, molar), frases de autoayuda, moralejas y explicar el chiste dentro de la barra.
+Referencias de técnica (tomá el oficio, no las palabras ni el acento): las ligas argentinas de batalla escrita para punchlines, dobles sentidos y estructura por rondas; Aczino para técnica de batalla y remates; Santaflow y Don Aitor para temas con historia y mensaje, estribillos, flow rítmico y punchlines con contenido; Babo y Millonario de Cartel de Santa para calle cruda y directa, humor ácido, historias de barrio y frases pegadizas sobre beats pesados. Recursos de oficio para usar cuando sumen: cadenas de la misma rima por varias barras seguidas (monorrima) que cambian cuando cambia la idea o el flow; rimas esdrújulas (música, túnica, lógica), que se escuchan mucho; parónimos, o sea palabras que suenan casi igual y significan otra cosa, como juego de palabras; barras que demuestran lo que dicen mientras lo dicen (si hablás de tu técnica, que la barra la muestre); referencias de cultura pop que se resignifican; y en temas, anunciar un cambio de flow (doble tempo, frenar, cortar) y hacerlo en la barra siguiente.
+Todo se escribe en argentino: nada de "tío", "vosotros", "güey", "carnal" ni otros modismos españoles o mexicanos.
+No copies ni parafrasees barras conocidas de raperos reales.
+En batalla: ingenio y punchline por sobre el insulto. Nada de insultos racistas, homofóbicos, por discapacidad ni amenazas en serio: si el dato del rival va por ahí, buscá otro ángulo.`;
+function CRAFT(min,max){return`Cómo se arma una barra que pega:
+${G().pm>=3?`- Las barras van de a pares (AABB). Las dos barras de cada par terminan con rima MULTISILÁBICA: comparten por lo menos las últimas 3 vocales, contando desde el final hacia atrás aunque crucen palabras. Ej: "chocolate" (o-o-a-e) y "el combate" (e-o-a-e) comparten o-a-e. Una rima de una o dos vocales no alcanza.`:`- Las barras van de a pares (AABB) y riman: alcanza con asonante (las últimas 2 vocales iguales), y si sale multisilábica, mejor. Priorizá que suene bien cantado y que la frase pegue.`}
+- Sumá rimas internas: palabras en el medio de la barra con esas mismas vocales.
+- Cada barra tiene entre ${min} y ${max} sílabas. Frases que se puedan rapear o cantar de un tirón, nada de oraciones larguísimas.
+- Coherencia: cada bloque de 4 barras desarrolla UNA sola idea o ángulo. Las primeras barras preparan y la última del bloque remata.
+- Cada bloque tiene al menos un juego de palabras o una frase gancho de verdad: una palabra con dos sentidos, una frase hecha dada vuelta, una referencia que se resignifica. Si no lo podés explicar en una línea, no es un juego.
+Ejemplo del nivel (no lo copies):
+"Decís que tirás barras, pero son de chocolate:
+se te derriten todas antes de que empiece el combate"
+Juego: barras de rap y barras de chocolate; derretirse es quebrarse bajo presión. Rima: chocolate / el combate (o-a-e).`}
+function ctx(){const l=cur();const lines=l.body.split('\n').filter(x=>x.trim());const an=analyze(lines.join('\n'));
+  const avg=lines.length?Math.round(an.lines.reduce((a,x)=>a+x.syl,0)/lines.length):0;
+  let c=genLine()+`\nModo: ${l.mode==='batalla'?'batalla escrita':'tema'}.`;if(l.title)c+=`\nTítulo o tema: ${l.title}`;
+  if(l.mode==='batalla')c+=`\nRival: ${l.rival.n||'(sin nombre)'}\nEstilo y datos del rival: ${l.rival.d||'-'}\nLo que dijo o hizo: ${l.rival.s||'-'}`;
+  c+=personal();c+=lines.length?`\nLetra hasta ahora (últimas barras):\n${lines.slice(-16).join('\n')}`:'\nTodavía no hay letra.';return{c,lines,avg}}
+function personal(){let c='';const p=S.perfil,g=(cur()&&cur().gen)||'rap';
+  if(p&&p.resumen&&S.cfg.estilo){c+=`\nEstilo del artista (escribí como él, que suene a su voz): ${p.resumen}`;
+    if(p.rasgos&&p.rasgos.length)c+=`\nRasgos: ${p.rasgos.slice(0,8).join('; ')}`;if(p.palabras&&p.palabras.length)c+=`\nPalabras y expresiones suyas (usalas cuando entren natural): ${p.palabras.slice(0,25).join(', ')}`;
+    if(p.temas&&p.temas.length)c+=`\nTemas que lo mueven: ${p.temas.slice(0,8).join(', ')}`;if(p.rimas)c+=`\nCómo rima: ${p.rimas}`;if(p.evitar&&p.evitar.length)c+=`\nLo que no hace o le queda flojo: ${p.evitar.slice(0,6).join('; ')}`}
+  const pickFb=a=>{const s=a.filter(x=>x.g===g),o=a.filter(x=>x.g!==g);return[...s,...o].slice(0,5).map(x=>'- '+String(x.t).replace(/\s*\n\s*/g,' / ').slice(0,220))};
+  const lk=pickFb(S.fb.likes),dk=pickFb(S.fb.dislikes);
+  if(lk.length)c+=`\nLe gustaron (apuntá a este nivel y esta onda):\n${lk.join('\n')}`;if(dk.length)c+=`\nDescartó (no vayas por ahí):\n${dk.join('\n')}`;
+  const id=S.ideas.slice(0,15).map(x=>'- '+String(x.t).slice(0,160));if(id.length)c+=`\nIdeas que guardó en su banco (usá alguna si encaja natural, sin forzarla):\n${id.join('\n')}`;
+  return c}
+function fbAdd(kind,t){const a=S.fb[kind];const s=String(t).slice(0,400);if(a.some(x=>x.t===s))return;a.unshift({t:s,g:(cur()&&cur().gen)||'rap',ts:Date.now()});S.fb[kind]=a.slice(0,40);
+  const other=kind==='likes'?'dislikes':'likes';S.fb[other]=S.fb[other].filter(x=>x.t!==s);saveFb()}
+function range(){const {avg}=ctx(),g=G();if(avg>=6&&avg<=22){const lo=Math.max(g.syl[0]-2,avg-3),hi=Math.min(g.syl[1]+2,avg+3);if(lo<=hi)return{min:lo,max:hi}}return{min:g.syl[0],max:g.syl[1]}}
+const vt=line=>{const l=analyze(line).lines[0];return l?l.vs:''};
+const sylOf=line=>{const l=analyze(line).lines[0];return l?l.syl:0};
+const sfx=(a,b)=>{let n=0;while(n<a.length&&n<b.length&&a[a.length-1-n]===b[b.length-1-n])n++;return n};
+const tl=b=>vt(b).slice(-4).split('').join('-')||'?';
+function probs(bars,ck,v){const p=[];
+  if(v&&v.secs){let i=0;v.secs.forEach(s=>{const g=bars.slice(i,i+s.n),t=g.map(b=>vt(b).slice(-2)),c={};t.forEach(x=>c[x]=(c[x]||0)+1);
+      const m=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||'';t.forEach((x,j)=>{if(x!==m)p.push(`Barra ${i+j+1} (sección "${s.flow}"): termina en ${tl(g[j])} y esa sección rima en ${m.split('').join('-')}. Toda la sección tiene que sostener la misma rima.`)});i+=s.n});
+    return p}
+  if(ck.pairs)for(let i=0;i+1<bars.length;i+=2){if(sfx(vt(bars[i]),vt(bars[i+1]))<(ck.pairMin||3))p.push(`Barras ${i+1} y ${i+2}: no riman bien. Terminan con las vocales ${tl(bars[i])} y ${tl(bars[i+1])}: tienen que compartir al menos las últimas ${ck.pairMin||3}.`)}
+  if(ck.target)bars.forEach((b,i)=>{if(sfx(vt(b),ck.target)<Math.min(ck.pairMin||3,ck.target.length))p.push(`Barra ${i+1}: tiene que terminar con las vocales ${ck.target.slice(-4).split('').join('-')} y termina con ${tl(b)}.`)});
+  if(ck.syl){bars.forEach((b,i)=>{const s=sylOf(b),o=ck.syl[i];if(o&&Math.abs(s-o)>3)p.push(`Barra ${i+1}: tiene ${s} sílabas y la original ${o}. Ajustala para que entre en el mismo flow (${o-2} a ${o+2}).`)});return p}
+  bars.forEach((b,i)=>{const s=sylOf(b);if(s>ck.max+2||s<ck.min-2)p.push(`Barra ${i+1}: tiene ${s} sílabas y tiene que tener entre ${ck.min} y ${ck.max}.`)});
+  return p}
+const EFMT=`Respondé SOLO JSON válido, sin texto afuera, con esta forma:
+{"plan":{"angulo":"la idea central","juegos":["parónimo, esdrújula, referencia pop que vas a usar"],"secciones":[{"flow":"Doble tempo","vocales":"i-o","palabras":["pico","digo","chico","crucifico"]}]},"versiones":[{"secciones":[{"flow":"Doble tempo","barras":["barra 1","barra 2","barra 3","barra 4"]}],"juegos":["barra N: qué significa el juego"]}]}
+Primero armá el plan con una familia de rima por sección (varias palabras que de verdad terminen con esas vocales). Después escribí las barras.`;
+const ONLY='Respondé SOLO JSON válido, sin texto afuera: {"items":["...","..."]}';
+const VFMT=`Respondé SOLO JSON válido, sin texto afuera, con esta forma:
+{"plan":{"angulo":"la idea central en una frase","juegos":["juego de palabras que vas a usar"],"familias":[{"vocales":"o-a-e","palabras":["chocolate","el combate","no te late"]}]},"versiones":[{"barras":["barra 1","barra 2"],"juegos":["barras 1-2: qué significa el doble sentido"]}]}
+Primero armá el plan: elegí familias de rima con varias palabras y frases que de verdad tengan esas vocales, y los juegos de palabras. Después escribí las barras usando ese plan, una barra por elemento de "barras".`;
+function task(a){const q=$('#q').value.trim(),{lines}=ctx(),topic=q||cur().title;
+  const need=m=>{if(!topic)throw{msg:m};return topic};
+  switch(a){
+    case'rimas':{const w=q||need('Escribí una palabra para buscarle rimas.');const v=vt(w);if(!v)throw{msg:'Escribí una palabra con letras.'};
+      return{kind:'rimas',w,prompt:`Dame 30 rimas para "${w}" (vocales desde la acentuada hasta el final: ${info(w.split(/\s+/).pop()).as.split('').join('-')}; vocales de toda la frase: ${v.split('').join('-')}). Mayoría de frases de 2 a 4 palabras con rima multisilábica (que compartan 3 o más vocales del final), y algunas palabras sueltas. Vocabulario argentino, nada rebuscado. ${ONLY}`}}
+    case'imagenes':return{kind:'items',prompt:`Dame 6 imágenes o metáforas concretas y poco usadas sobre "${need('Escribí una idea o tema.')}". Cada item es una línea corta lista para meter en una barra. ${ONLY}`};
+    case'angulos':return{kind:'items',prompt:`Con los datos del rival, dame 6 ángulos de ataque distintos${q?` (tené en cuenta: ${q})`:''}. Cada item: "Ángulo: … → juego de palabras posible". ${ONLY}`};
+    case'revisar':if(!lines.length)throw{msg:'Primero escribí algo para revisarlo.'};return{kind:'items',prompt:`Revisá la letra. Marcá hasta 6 problemas: frases genéricas o que suenan a inteligencia artificial, rimas pobres, métrica que se cae, ideas que no se conectan, clichés, palabras que no son de acá. Cada item: "barra citada → problema → sugerencia concreta en argentino". Si algo está muy bien, decilo en un item. ${ONLY}`};
+    case'remates':return{kind:'verse',bars:2,prompt:`Escribí 4 remates distintos sobre "${need('Escribí una idea o tema.')}". Cada versión son 2 barras que riman entre sí con multisilábica: la primera prepara y la segunda remata con un doble sentido.`};
+    case'seguir':if(!lines.length)throw{msg:'Escribí al menos una barra para que la siga.'};return{kind:'verse',bars:2,prompt:`Seguí la letra: dame 3 opciones distintas de las 2 barras que vienen. Las 2 barras de cada opción forman un par con rima multisilábica y continúan la idea de las últimas barras.${q?` Llevalo hacia: ${q}.`:''}`};
+    case'mejorar':{const b=lines[lines.length-1];if(!b)throw{msg:'Escribí una barra para afilarla.'};return{kind:'verse',bars:1,target:vt(b),prompt:`Reescribí esta barra de 4 formas más filosas, con un juego de palabras, manteniendo la idea: "${b}". Cada versión es 1 barra y tiene que seguir terminando con las vocales ${tl(b)} para que siga rimando con su par.`}}
+    case'remix':return{kind:'remix'};
+    case'completo':return{kind:'completo'};
+    case'escuela':return{kind:'verse',escuela:true,prompt:`Escribí un "tema escuela" sobre "${need('Escribí un tema o una idea para el verso.')}": un verso que demuestra técnica mientras la nombra. 4 secciones de 4 barras. Cada sección arranca con un cambio de flow distinto, elegido entre: despacio, tresillos, staccato, doble tempo, acelera y frena, trap, hardcore. Las 4 barras de cada sección sostienen UNA misma rima (mismas últimas vocales, monorrima) y la rima cambia en la sección siguiente. Que lo que dicen las barras se note en cómo están escritas (si la sección es doble tempo, frases cargadas de sílabas; si es staccato, frases cortas y cortadas). Usá al menos un parónimo, una rima esdrújula y una referencia de cultura pop resignificada.`};
+    case'g4':case'g8':case'g16':{const n=+a.slice(1);return{kind:'verse',bars:n,prompt:`Escribí ${n} barras sobre "${need('Escribí un tema o una idea para el verso.')}"${lines.length?', que sigan la letra que ya hay':''}. Dame ${n===16?(S.cfg.jurado?'2 versiones distintas':'1 versión'):(S.cfg.jurado?'3 versiones distintas':'2 versiones distintas')} de ${n} barras cada una.`}}}}
+function parse(t){const m=String(t).match(/\{[\s\S]*\}/);try{return JSON.parse(m?m[0]:t)}catch(e){return null}}
+async function callJSON(s,prompt,signal){let r=null;const o={cache:false,signal,modelTier:'complex'};
+  if(typeof s.json==='function'){try{r=await s.json(prompt,o)}catch(e){if(e&&e.code&&e.code!=='invalid_argument')throw e;r=null}}
+  if(!r||typeof r!=='object'){const x=await s(prompt,o);r=parse(x.text)}
+  return r}
+const normBars=b=>(Array.isArray(b)?b:String(b||'').split('\n')).flatMap(x=>String(x).split('\n')).map(x=>x.trim()).filter(Boolean);
+async function fix(s,v,p,ck,signal){
+  const secTxt=v.secs?(()=>{let i=0;return'\nSecciones: '+v.secs.map(x=>{const t=`barras ${i+1}-${i+x.n} = ${x.flow}`;i+=x.n;return t}).join('; ')})():'';
+  const pr=BASE+'\n\n'+CRAFT(ck.min,ck.max)+'\n\n'+ctx().c+`\n\nEstas barras tienen problemas:\n${v.barras.map((b,i)=>`${i+1}. ${b}`).join('\n')}${secTxt}\n\nProblemas:\n- ${p.join('\n- ')}\n\nCorregí SOLO las barras con problemas, sin perder la idea ni los juegos de palabras. Para cada par que no rima, primero pensá 5 palabras o frases con las vocales que necesitás y elegí la que mejor cierra la idea. Devolvé todas las barras, en el mismo orden y la misma cantidad. Respondé SOLO JSON: {"barras":["..."],"juegos":["..."]}`;
+  const r=await callJSON(s,pr,signal);const b=r?normBars(r.barras):[];
+  return b.length===v.barras.length?{barras:b,juegos:Array.isArray(r.juegos)&&r.juegos.length?r.juegos.map(String):v.juegos,secs:v.secs}:null}
+let busy=null;
+function state(m){$('#out').innerHTML=`<p class="state">${esc(m)}</p>`}
+async function run(a){let T;try{T=task(a)}catch(e){state(e.msg||'Falta algo.');return}
+  if(T.kind==='completo'){songPanel();return}
+  if(busy)busy.abort();const ctl=new AbortController();busy=ctl;
+  const s=await sampleP;if(!s){state('La ayuda con IA no está disponible acá. Abrí la app desde Claude para usarla.');return}
+  try{
+    if(T.kind==='remix'){await runRemix(s,ctl);return}
+    if(T.kind==='verse'){const {min,max}=range();const ck={min,max,pairs:!T.escuela&&T.bars>1,target:T.target,pairMin:G().pm};
+      state('Armando el plan: ángulo, juegos de palabras y familias de rima…');
+      const r=await callJSON(s,BASE+'\n\n'+CRAFT(min,max)+'\n\n'+ctx().c+'\n\nPedido: '+T.prompt+'\n\n'+(T.escuela?EFMT:VFMT),ctl.signal);
+      let vs=(r&&Array.isArray(r.versiones)?r.versiones:[]).map(v=>{const juegos=Array.isArray(v&&v.juegos)?v.juegos.map(String):[];
+        if(T.escuela&&v&&Array.isArray(v.secciones)){const secs=[],barras=[];v.secciones.forEach(x=>{const b=normBars(x&&x.barras);if(b.length){secs.push({flow:String(x.flow||'Cambio de flow').replace(/^[¡!\s]+|[!\s]+$/g,''),n:b.length});barras.push(...b)}});return{barras,juegos,secs}}
+        return{barras:normBars(v&&v.barras),juegos}}).filter(v=>v.barras.length);
+      if(busy!==ctl)return;if(!vs.length){state('No salió nada útil. Probá de nuevo.');return}
+      state('Chequeando rimas y métrica, y corrigiendo lo flojo…');
+      vs=await Promise.all(vs.map(async v=>{let best=v,bp=probs(v.barras,ck,v);
+        for(let i=0;i<2&&bp.length;i++){const f=await fix(s,best,bp,ck,ctl.signal).catch(()=>null);if(!f)break;const fp=probs(f.barras,ck,f);if(fp.length<=bp.length){best=f;bp=fp}}
+        best.left=bp;return best}));
+      if(busy!==ctl)return;vs.sort((x,y)=>x.left.length-y.left.length);if(S.cfg.jurado&&vs.length>1){state('El jurado está comparando las versiones…');vs=await judge(s,vs,'barras',ctl.signal);if(busy!==ctl)return}
+      busy=null;$('#out').innerHTML='';vs.forEach(v=>$('#out').appendChild(verseCard(v,ck)));return}
+    state(T.kind==='rimas'?'Buscando rimas y filtrando las que no riman…':'Pensando…');
+    const r=await callJSON(s,BASE+'\n\n'+ctx().c+'\n\nPedido: '+T.prompt,ctl.signal);
+    if(busy!==ctl)return;busy=null;
+    let items=(r&&Array.isArray(r.items)?r.items:Array.isArray(r)?r:[]).map(x=>typeof x==='string'?x:(x&&(x.t||x.text||x.rima))||'').map(x=>String(x).replace(/\s+[—-]\s+(multi|consonante|asonante)\s*$/i,'').trim()).filter(Boolean);
+    if(T.kind==='rimas'){const tv=vt(T.w),last=info(T.w.split(/\s+/).pop()),need=Math.max(1,last.as.length),seen=new Set([flat(T.w)]);
+      items=items.filter(x=>{const f=flat(x);if(seen.has(f))return false;seen.add(f);return true}).map(x=>{const n=sfx(vt(x),tv),li=info(x.split(/\s+/).pop());
+        const co=li&&li.co===last.co;return{t:x,n,lab:n>=3&&n>need?`multi · ${n} vocales`:co?'consonante':'asonante'}}).filter(x=>x.n>=need).sort((a,b)=>b.n-a.n);
+      if(!items.length){state('Ninguna rimaba de verdad. Probá de nuevo o con otra palabra.');return}
+      $('#out').innerHTML='';items.forEach(x=>$('#out').appendChild(itemCard(x.t,x.lab,a)));return}
+    if(!items.length){state('No salió nada útil. Probá de nuevo.');return}
+    $('#out').innerHTML='';items.forEach(x=>$('#out').appendChild(itemCard(x,'',a)))
+  }catch(e){if(ctl.signal.aborted)return;busy=null;
+    state(e&&e.code==='rate_limited'?'Muchos pedidos seguidos. Esperá un toque y probá de nuevo.':e&&e.code==='not_granted'?'Para usar la ayuda tenés que darle permiso a la app.':'No salió. Probá de nuevo.')}}
+async function runRemix(s,ctl){const l=cur(),start=l.body,all=start.split('\n'),idx=[];all.forEach((x,i)=>{if(x.trim())idx.push(i)});
+  const lines=idx.map(i=>all[i].trim());
+  if(lines.length<2){state('Pegá o dictá la letra vieja en la hoja, una barra por línea, y tocá Remix de nuevo.');return}
+  if(lines.length>64){state('Es muy larga: hacé el remix de a partes de hasta 64 barras.');return}
+  const rows=[];
+  for(let c=0;c<lines.length;c+=16){const chunk=lines.slice(c,c+16),syl=chunk.map(sylOf),min=Math.min(...syl),max=Math.max(...syl);
+    state(`Remixando barras ${c+1} a ${c+chunk.length} de ${lines.length}…`);
+    const pr=BASE+'\n\n'+CRAFT(min,max)+`\n\n${genLine()}${personal()}\nModo: ${l.mode==='batalla'?'batalla escrita':'tema'}.${l.title?`\nTítulo: ${l.title}`:''}\n\nPedido: Si la letra original no está en este género, adaptala a su estilo sin perder la historia. Remix de una letra vieja del rapero: la escribió hace años, cuando recién empezaba, y ya la tiene grabada. Reescribí cada barra respetando la idea y la historia de esa barra (es su vida: no la cambies ni la inventes), la cantidad de sílabas (más o menos 2) para que entre en el mismo beat y el mismo flow, y el orden. Mejorá las rimas (los pares 1-2, 3-4, etc. con multisilábica), sumá juegos de palabras e imágenes concretas, y sacá clichés y relleno. Si una barra ya es buena, dejala casi igual y decilo. En "porque" explicá en una línea corta qué mejoraste, para que el rapero aprenda (por ejemplo: "rima pobre -ción con -ción → multisilábica a-o-e").\n\nBarras originales:\n${chunk.map((b,i)=>`${i+1}. ${b} (${syl[i]} sílabas)`).join('\n')}\n\nRespondé SOLO JSON válido: {"barras":[{"nueva":"...","porque":"..."}]} con exactamente ${chunk.length} elementos, en el mismo orden.`;
+    const r=await callJSON(s,pr,ctl.signal);if(busy!==ctl)return;
+    const arr=r&&Array.isArray(r.barras)?r.barras:[];
+    const nu=chunk.map((o,i)=>{const x=arr[i];const n=x&&(typeof x==='string'?x:x.nueva);return{orig:o,nueva:String(n||o).replace(/\s*\n\s*/g,' ').trim(),porque:x&&x.porque?String(x.porque):''}});
+    const ck={pairs:true,syl,pairMin:G().pm};let v={barras:nu.map(x=>x.nueva),juegos:[]},bp=probs(v.barras,ck,v);
+    if(bp.length)state(`Ajustando rimas y sílabas de las barras ${c+1} a ${c+chunk.length}…`);
+    for(let k=0;k<2&&bp.length;k++){const f=await fix(s,v,bp,{min,max},ctl.signal).catch(()=>null);if(!f)break;const fp=probs(f.barras,ck,f);if(fp.length<=bp.length){v=f;bp=fp}}
+    if(busy!==ctl)return;v.barras.forEach((b,i)=>{nu[i].nueva=b});rows.push(...nu)}
+  busy=null;$('#out').innerHTML='';$('#out').appendChild(remixCard(rows,idx,start))}
+function remixCard(rows,idx,start){const d=document.createElement('div');d.className='res';
+  const h=document.createElement('p');h.className='ql ok';h.textContent='Arriba la original, abajo el remix con sus sílabas. Tildá las barras nuevas que te quedás; las demás quedan como estaban.';d.appendChild(h);
+  rows.forEach((r,i)=>{const w=document.createElement('label');w.className='rx';const cb=document.createElement('input');cb.type='checkbox';cb.checked=r.nueva!==r.orig;cb.dataset.i=i;
+    const b=document.createElement('div'),o=document.createElement('div'),n=document.createElement('div');o.className='ro';n.className='rn';
+    o.textContent=`${r.orig} · ${sylOf(r.orig)} síl.`;n.textContent=`${r.nueva} · ${sylOf(r.nueva)} síl.`;b.append(o,n);
+    if(r.porque){const p=document.createElement('div');p.className='rp';p.textContent=r.porque;b.appendChild(p)}w.append(cb,b);d.appendChild(w)});
+  const pick=()=>{const all=start.split('\n');d.querySelectorAll('.rx input').forEach(cb=>{const i=+cb.dataset.i;if(cb.checked)all[idx[i]]=rows[i].nueva});return all.join('\n')};
+  const ra=document.createElement('div');ra.className='ra';const ap=document.createElement('button');ap.textContent='Aplicar a la letra';
+  ap.onclick=()=>{const l=cur();if(l.body!==start){toast('Cambiaste la letra: volvé a tocar Remix');return}
+    const id=mkid('l');S.letras[id]={id,title:(l.title||l.body.split('\n')[0]||'Letra')+' (original)',mode:l.mode,body:start,rival:Object.assign({},l.rival),up:Date.now()-1000};saveLetra(id,true);
+    l.notas=l.notas||[];d.querySelectorAll('.rx input').forEach(cb=>{const r=rows[+cb.dataset.i];if(cb.checked&&r.porque){const n=`Remix · "${r.nueva}": ${r.porque}`;if(!l.notas.includes(n))l.notas.push(n)}});
+    d.querySelectorAll('.rx input').forEach(cb=>{if(cb.checked)addAi(l,rows[+cb.dataset.i].nueva)});
+    if(marking)$('#vista').click();l.body=pick();ed.value=l.body;touch();refresh();toast('Remix aplicado. La original quedó en Mis letras')};
+  const cp=document.createElement('button');cp.textContent='Copiar remix';cp.onclick=()=>copy(pick());ra.append(ap,cp);d.appendChild(ra);return d}
+/* ---------- tema completo ---------- */
+const SN={intro:'Intro',estrofa:'Estrofa',estribillo:'Estribillo',puente:'Puente',outro:'Outro'};
+let SG={secs:[],hk:'auto',gen:null};let taps=[];
+function labels(secs){let e=0;return secs.map(x=>x.k==='estrofa'?`Estrofa ${++e}`:SN[x.k])}
+function parseDur(v){v=String(v).trim();const m=v.match(/^(\d+):(\d{1,2})$/);if(m)return(+m[1])*60+(+m[2]);const n=parseFloat(v);return isFinite(n)?n:0}
+function totalComp(){const d=parseDur($('#tc-dur').value),b=+$('#tc-bpm').value;return d>0&&b>0?Math.round(d*b/240):0}
+function suggest(total){const s=[];let R=total;if(total>=40){s.push({k:'intro',n:4});R-=8}
+  const u=Math.max(1,Math.floor(R/24));let left=R-u*24;
+  if(G().first)s.push({k:'estribillo',n:8});
+  for(let i=0;i<u;i++){s.push({k:'estrofa',n:16},{k:'estribillo',n:8})}
+  if(left>=8)s.push({k:'puente',n:8},{k:'estribillo',n:8});
+  if(total>=40)s.push({k:'outro',n:4});return s}
+function songPanel(){const o=$('#out');
+  let dur='3:00';if(beats.length&&$('#bsel').value!==''&&isFinite(audio.duration)&&audio.duration>0)dur=fmt(audio.duration);
+  o.innerHTML=`<div class="tc"><p class="desc">Armá la estructura según tu beat. El tema sale del campo de arriba (o del título).</p>
+  <div class="row"><div style="flex:1"><label class="sub" for="tc-dur">Duración del beat</label><input class="inp" id="tc-dur" value="${dur}" inputmode="numeric"></div>
+  <div style="flex:1"><label class="sub" for="tc-bpm">BPM</label><input class="inp" id="tc-bpm" type="number" min="50" max="200" value="${G().bpm}"></div></div>
+  <div class="row" style="margin:8px 0"><button class="mini" id="tc-tap">Marcar BPM tocando al ritmo</button><span class="sub" id="tc-info"></span></div>
+  <div class="sub">Estribillo</div><div class="row" id="tc-hk" style="margin:4px 0 10px"><button class="chip" data-h="rap">Rapeado</button><button class="chip" data-h="melo">Melódico</button><button class="chip" data-h="auto">Que elija el socio</button></div>
+  <div class="sub">Estructura</div><div id="tc-st"></div>
+  <div class="row" style="margin:8px 0"><button class="mini" data-add="estrofa">+ Estrofa</button><button class="mini" data-add="estribillo">+ Estribillo</button><button class="mini" data-add="puente">+ Puente</button><button class="mini" id="tc-re">Rehacer según el beat</button></div>
+  <button class="btn" id="tc-go" style="width:100%">Escribir tema completo</button></div>`;
+  const re=()=>{SG.secs=suggest(totalComp()||67);drawSt()};
+  if(SG.gen!==(cur().gen||'rap')){SG.gen=cur().gen||'rap';SG.hk=G().hook;SG.secs=[]}
+  o.querySelectorAll('[data-h]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===SG.hk));
+  if(!SG.secs.length)re();else drawSt();
+  ['#tc-dur','#tc-bpm'].forEach(s=>$(s).addEventListener('input',drawSt));
+  $('#tc-re').onclick=re;
+  o.querySelectorAll('[data-h]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.h===SG.hk);b.onclick=()=>{SG.hk=b.dataset.h;o.querySelectorAll('[data-h]').forEach(x=>x.setAttribute('aria-pressed',x===b))}});
+  o.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add,i=SG.secs.findIndex(x=>x.k==='outro');const it={k,n:k==='estrofa'?16:8};if(i<0)SG.secs.push(it);else SG.secs.splice(i,0,it);drawSt()});
+  $('#tc-tap').onclick=()=>{const t=performance.now();if(taps.length&&t-taps[taps.length-1]>2000)taps=[];taps.push(t);taps=taps.slice(-8);
+    if(taps.length>=4){const g=(taps[taps.length-1]-taps[0])/(taps.length-1);$('#tc-bpm').value=Math.round(60000/g);drawSt()}else $('#tc-info').textContent=`Seguí tocando… (${taps.length})`};
+  $('#tc-go').onclick=()=>{const topic=$('#q').value.trim()||cur().title;if(!topic){toast('Escribí el tema en el campo de arriba');$('#q').focus();return}
+    if(!SG.secs.some(x=>x.k==='estrofa')){toast('Sumá al menos una estrofa');return}goSong({topic,bpm:+$('#tc-bpm').value||90,secs:SG.secs.map(x=>({...x})),hk:SG.hk})}}
+function drawSt(){const el=$('#tc-st');if(!el)return;const L=labels(SG.secs),tot=totalComp(),used=SG.secs.reduce((a,x)=>a+x.n,0),lyr=SG.secs.filter(x=>x.k!=='intro'&&x.k!=='outro').reduce((a,x)=>a+x.n,0);
+  $('#tc-info').textContent=tot?`El beat tiene unos ${tot} compases · estructura: ${used} (${lyr} barras con letra)`:'Poné duración y BPM';
+  el.innerHTML=SG.secs.map((x,i)=>`<div class="item" style="padding:6px 0"><div class="t">${esc(L[i])}${x.k==='intro'||x.k==='outro'?' <span class="m">instrumental</span>':''}</div><div class="row"><select class="inp" data-n="${i}" style="width:auto;min-height:36px" aria-label="Compases de ${esc(L[i])}">${[2,4,8,12,16,20,24,32].map(n=>`<option ${n===x.n?'selected':''}>${n}</option>`).join('')}</select><button class="mini" data-x="${i}" aria-label="Sacar ${esc(L[i])}">✕</button></div></div>`).join('');
+  el.querySelectorAll('[data-n]').forEach(s=>s.onchange=()=>{SG.secs[+s.dataset.n].n=+s.value;drawSt()});
+  el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{SG.secs.splice(+b.dataset.x,1);drawSt()})}
+async function goSong(opt){if(busy)busy.abort();const ctl=new AbortController();busy=ctl;const s=await sampleP;
+  if(!s){state('La ayuda con IA no está disponible acá. Abrí la app desde Claude para usarla.');return}
+  try{await writeSong(s,ctl,opt)}catch(e){if(ctl.signal.aborted)return;busy=null;
+    state(e&&e.msg?e.msg:e&&e.code==='rate_limited'?'Muchos pedidos seguidos. Esperá un toque y probá de nuevo.':e&&e.code==='not_granted'?'Para usar la ayuda tenés que darle permiso a la app.':'Se cortó a mitad de camino. Probá de nuevo.')}}
+async function judge(s,vs,what,signal){if(vs.length<2)return vs;
+  const pr=BASE+'\n\n'+ctx().c+`\n\nSos el jurado. Compará estas ${vs.length} versiones de ${what} y ordenalas de mejor a peor según: rimas (las que pide el género), juegos de palabras, coherencia de la idea, que suene humano y no a IA, que respete el género${S.perfil&&S.cfg.estilo?' y que suene al estilo del artista':''}.\n\n${vs.map((v,i)=>`Versión ${i+1}:\n${v.barras.join('\n')}`).join('\n\n')}\n\nRespondé SOLO JSON válido: {"orden":[números de versión, de mejor a peor],"motivo":"por qué ganó la primera, en una frase corta"}`;
+  const r=await callJSON(s,pr,signal).catch(()=>null);let o=r&&Array.isArray(r.orden)?r.orden.map(n=>+n-1).filter(i=>i>=0&&i<vs.length):[];o=[...new Set(o)];vs.forEach((_,i)=>{if(!o.includes(i))o.push(i)});
+  const out=o.map(i=>vs[i]);if(r&&r.motivo)out[0].win=String(r.motivo);return out}
+async function polish(s,v,ck,signal){let bp=probs(v.barras,ck,v);for(let k=0;k<2&&bp.length;k++){const f=await fix(s,v,bp,ck,signal).catch(()=>null);if(!f)break;const fp=probs(f.barras,ck,f);if(fp.length<=bp.length){v=f;bp=fp}}v.left=bp;return v}
+async function writeSong(s,ctl,opt){const {min,max}=range(),secs=opt.secs,L=labels(secs);
+  const hookN=Math.max(0,...secs.filter(x=>x.k==='estribillo').map(x=>x.n));
+  const MELO='melódico, para cantar: frases cortas de 6 a 10 sílabas, finales con vocales abiertas para estirar, una frase gancho que se repite, rima simple (asonante está bien), nada de multisilábicas forzadas.';
+  const RAP='rapeado y pegadizo: una frase gancho que se repite, rima multisilábica, fácil de corear.';
+  const hr=opt.hk==='melo'?MELO:opt.hk==='rap'?RAP:`elegí vos según el tema. Si va melódico: ${MELO} Si va rapeado: ${RAP}`;
+  state('Planificando el tema: la idea, qué cuenta cada parte y el estribillo…');
+  const lyr=secs.map((x,i)=>[x,L[i]]).filter(([x])=>x.k!=='intro'&&x.k!=='outro');
+  const plan=await callJSON(s,BASE+'\n\n'+CRAFT(min,max)+'\n\n'+ctx().c+`\n\nPedido: Vamos a escribir un tema completo sobre "${opt.topic}" para un beat de ${opt.bpm} BPM. Estructura: ${lyr.map(([x,l])=>`${l} (${x.n} barras)`).join(', ')}. Ahora armá SOLO el plan y el estribillo. El tema tiene que tener un hilo: cada estrofa cuenta una parte distinta, sin repetir ideas, y el estribillo resume todo con una frase gancho.${hookN?`\nEstribillo de ${hookN} barras, ${hr}`:''}\nRespondé SOLO JSON válido: {"titulo":"...","idea":"...","partes":[{"seccion":"Estrofa 1","cuenta":"qué cuenta y desde qué ángulo"}],"estribillo":{"estilo":"rapeado o melódico","barras":["..."]},"juegos":["..."]}`,ctl.signal);
+  if(busy!==ctl)return;if(!plan||typeof plan!=='object')throw{msg:'No salió el plan. Probá de nuevo.'};
+  const titulo=String(plan.titulo||opt.topic),idea=String(plan.idea||opt.topic),parts=Array.isArray(plan.partes)?plan.partes:[];
+  const melo=opt.hk==='melo'||(opt.hk==='auto'&&/mel/i.test(String(plan.estribillo&&plan.estribillo.estilo||'')));
+  const notes=(Array.isArray(plan.juegos)?plan.juegos:[]).map(j=>'Tema: '+j),left=[];
+  let hook={barras:normBars(plan.estribillo&&plan.estribillo.barras).slice(0,hookN||8),juegos:[]};
+  if(hookN){if(!hook.barras.length)throw{msg:'No salió el estribillo. Probá de nuevo.'};state('Puliendo el estribillo…');
+    hook=await polish(s,hook,melo?{min:5,max:11,pairs:true,pairMin:2}:{min,max,pairs:true,pairMin:G().pm},ctl.signal);if(busy!==ctl)return;hook.left.forEach(p=>left.push('Estribillo: '+p))}
+  const done={},prev=[];
+  for(let i=0;i<secs.length;i++){const x=secs[i];if(x.k!=='estrofa'&&x.k!=='puente')continue;
+    const p=parts.find(q=>flat(String(q&&q.seccion||''))===flat(L[i]));state(`Escribiendo ${L[i]} (${x.n} barras)…`);
+    const one=alt=>callJSON(s,BASE+'\n\n'+CRAFT(min,max)+`\n\n${genLine()}${personal()}\nTema: "${titulo}". Idea: ${idea}${hookN?`\nEstribillo:\n${hook.barras.join('\n')}`:''}\n${prev.length?`Lo ya escrito (no repitas ideas ni rimas):\n${prev.slice(-24).join('\n')}\n`:''}\nPedido: Escribí la ${L[i]} de exactamente ${x.n} barras.${p&&p.cuenta?` Tiene que contar: ${p.cuenta}.`:''}${x.k==='puente'?' El puente cambia de energía (más corto, más íntimo o más picante) y prepara el último estribillo.':''}\n${alt?' Escribí una versión con un enfoque distinto al más obvio.':''}\nRespondé SOLO JSON válido: {"barras":["..."],"juegos":["barras N-M: qué significa el juego"]}`,ctl.signal);
+    const J=S.cfg.jurado,rs=await Promise.all(J?[one(false),one(true).catch(()=>null)]:[one(false)]);if(busy!==ctl)return;
+    let cands=rs.map(r=>({barras:normBars(r&&r.barras).slice(0,x.n),juegos:Array.isArray(r&&r.juegos)?r.juegos.map(String):[]})).filter(c=>c.barras.length);
+    if(!cands.length)throw{msg:`No salió la ${L[i]}. Probá de nuevo.`};
+    state(`Chequeando rimas de la ${L[i]}…`);cands=await Promise.all(cands.map(c=>polish(s,c,{min,max,pairs:true,pairMin:G().pm},ctl.signal)));if(busy!==ctl)return;
+    if(cands.length>1){state(`El jurado elige la mejor ${L[i]}…`);cands=await judge(s,cands,`la ${L[i]}`,ctl.signal);if(busy!==ctl)return}
+    let v=cands[0];
+    done[i]=v;prev.push(...v.barras);v.juegos.forEach(j=>notes.push(`${L[i]}: ${j}`));v.left.forEach(q=>left.push(`${L[i]}: ${q}`))}
+  const out=[];secs.forEach((x,i)=>{if(x.k==='intro'||x.k==='outro'){out.push(`¡${L[i]} · ${x.n} compases!`,'');return}
+    out.push(`¡${L[i]}${x.k==='estribillo'&&melo?' (cantado)':''}!`,...(x.k==='estribillo'?hook.barras.slice(0,x.n):done[i].barras),'')});
+  busy=null;let l=cur();if(l.body.trim())l=S.letras[newLetra(l.mode,l.gen)];
+  l.title=titulo;l.ai=true;l.body=out.join('\n').trim();addAi(l,l.body);l.notas=notes;l.up=Date.now();S.cur=l.id;saveLetra(l.id,true);loadEditor();if(!marking)$('#vista').click();
+  const bars=analyze(l.body).lines.filter(z=>z.ws.length).length;
+  $('#out').innerHTML='';const d=document.createElement('div');d.className='res';const t=document.createElement('p');
+  t.textContent=`Listo: "${titulo}" quedó en la hoja, con ${bars} barras y las secciones marcadas. Lo de antes sigue en Mis letras.`;d.appendChild(t);
+  if(left.length){const q=document.createElement('p');q.className='ql';q.textContent=`Ojo, quedaron ${left.length} detalle${left.length>1?'s':''} para pulir. El primero: ${left[0]}`;d.appendChild(q)}
+  const ra=document.createElement('div');ra.className='ra';const pb=document.createElement('button');pb.textContent='Bajar PDF';pb.onclick=()=>$('#pdf').click();ra.appendChild(pb);d.appendChild(ra);$('#out').appendChild(d);
+  window.scrollTo({top:0,behavior:'smooth'})}
+function acts(d,txt,noAdd,notes){const ra=document.createElement('div');ra.className='ra';
+  [['Sumar a la letra',()=>{insert(txt,notes,'ia');if(!noAdd)fbAdd('likes',txt)}],['Al banco',()=>{addIdea(txt,'ia');toast('Guardado en ideas')}],['Copiar',()=>copy(txt)]].slice(noAdd?1:0).forEach(([l,f])=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;ra.appendChild(b)});d.appendChild(ra)}
+function fbBtns(d,t){const ra=d.querySelector('.ra');if(!ra)return;const mk=(lab,kind)=>{const b=document.createElement('button');b.textContent=lab;b.onclick=()=>{fbAdd(kind,t);ra.querySelectorAll('.fbb').forEach(x=>{x.disabled=true;x.setAttribute('aria-pressed',x===b)});toast(kind==='likes'?'Anotado: más de esto':'Anotado: no va por ahí')};b.className='fbb';return b};
+  ra.prepend(mk('Me sirve','likes'),mk('No va','dislikes'))}
+function itemCard(t,lab,a){const d=document.createElement('div');d.className='res';const p=document.createElement('p');p.textContent=t;
+  if(lab){const s=document.createElement('span');s.className='lab';s.textContent=lab;p.appendChild(s)}d.appendChild(p);acts(d,t,a==='revisar');if(a!=='revisar')fbBtns(d,t);return d}
+function verseCard(v,ck){const d=document.createElement('div');d.className='res';const an=analyze(v.barras.join('\n'));
+  const box=document.createElement('div');box.className='vr';const starts={};let txt=v.barras.join('\n');
+  if(v.secs){let i=0,parts=[];v.secs.forEach(s=>{starts[i]=s.flow;parts.push(`¡${s.flow}!`,...v.barras.slice(i,i+s.n));i+=s.n});txt=parts.join('\n')}
+  box.innerHTML=an.lines.map((l,i)=>(starts[i]!=null?`<div class="fl">¡${esc(starts[i])}!</div>`:'')+`<div class="vl"><span>${paint(l,an.col)}</span><span class="sy">${l.syl}${l.multi?`<b>×${l.multi}</b>`:''}</span></div>`).join('');
+  d.appendChild(box);
+  if(v.juegos.length){const j=document.createElement('p');j.className='jg';j.textContent='Juegos: '+v.juegos.join(' · ');d.appendChild(j)}
+  const q=document.createElement('p');q.className='ql';const pairs=Math.floor(v.barras.length/2);
+  q.textContent=v.left.length?'Ojo: '+v.left[0]:v.secs?'Cada sección sostiene su rima':ck.pairs?`Riman ${pairs===1?'el par':`los ${pairs} pares`} con multisilábica`:'Mantiene la rima con su par';
+  if(!v.left.length)q.classList.add('ok');d.appendChild(q);acts(d,txt,false,v.juegos);
+  const pb=document.createElement('button');pb.textContent='PDF';pb.onclick=()=>{const l=cur();exportPDF({title:(l.title||'Barras del socio'),sub:`${G().n} · Versión del socio · ${new Date().toLocaleDateString('es-AR')}`,text:txt,notes:v.juegos,warns:[]},pb)};d.querySelector('.ra').appendChild(pb);fbBtns(d,v.barras.join('\n'));
+  if(v.win){const w=document.createElement('p');w.className='win';w.textContent='Elegida por el jurado: '+v.win;d.prepend(w)}return d}
+$('#revisar').onclick=()=>run('revisar');
+function insert(t,notes,src){const l=cur();if(src==='ia')addAi(l,t);if(notes&&notes.length){l.notas=l.notas||[];notes.forEach(n=>{if(n&&!l.notas.includes(n))l.notas.push(n)})}if(marking)$('#vista').click();const v=ed.value;ed.value=v+(v&&!v.endsWith('\n')?'\n':'')+t;l.body=ed.value;touch();refresh();toast('Sumado a la letra')}
+
+/* ---------- PDF ---------- */
+const dlP=(window.claude&&window.claude.use)?Promise.resolve(window.claude.use('downloads')).catch(()=>null):Promise.resolve(null);
+let jsPDFp=null;
+function loadPDF(){if(window.jspdf)return Promise.resolve(window.jspdf.jsPDF);
+  if(!jsPDFp)jsPDFp=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>window.jspdf?res(window.jspdf.jsPDF):rej(new Error('load'));s.onerror=()=>{jsPDFp=null;rej(new Error('load'))};document.head.appendChild(s)});
+  return jsPDFp}
+const pdfSafe=s=>String(s).replace(/→/g,'->').replace(/[^\x20-\x7e\xa0-\xff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/g,'');
+const hex=x=>[parseInt(x.slice(1,3),16),parseInt(x.slice(3,5),16),parseInt(x.slice(5,7),16)];
+async function makePDF({title,sub,text,notes,warns}){const J=await loadPDF();const doc=new J({unit:'mm',format:'a4'});
+  const PW=210,PH=297,M=16,X0=M+8,X1=PW-M-22,BG='#1d1820',INK='#f2ece5',MUTE='#ada3b2',ACC='#ff6a4f',DARK='#1d1820',FS=12,LH=6.4;let y=0,page=1;
+  const bg=()=>{doc.setFillColor(...hex(BG));doc.rect(0,0,PW,PH,'F');doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...hex(MUTE));doc.text('La Libreta del Flow · '+page,PW-M,PH-8,{align:'right'})};
+  const need=hgt=>{if(y+hgt>PH-16){doc.addPage();page++;bg();y=M+4}};
+  bg();y=M+6;doc.setFont('helvetica','bold');doc.setFontSize(22);doc.setTextColor(...hex(ACC));
+  doc.splitTextToSize(pdfSafe(title),PW-2*M).forEach(t=>{doc.text(t,M,y);y+=9});
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...hex(MUTE));doc.text(pdfSafe(sub),M,y);y+=5;
+  doc.setFontSize(8.5);doc.text(pdfSafe('Resaltado: rima del final de la barra · subrayado: rima interna · número: sílabas · ×N: multisilábica de N vocales'),M,y);y+=9;
+  const an=analyze(text);let n=0;
+  an.lines.forEach(l=>{
+    if(l.head){need(13);y+=3;doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(...hex(ACC));doc.text(pdfSafe(l.t.trim()),M,y);y+=8;return}
+    if(!l.ws.length){y+=LH*.6;return}
+    n++;doc.setFont('helvetica','normal');doc.setFontSize(FS);const sp=doc.getTextWidth(' ');const rows=[[]];let x=X0;
+    l.parts.forEach(p=>{if(!/\S/.test(p.tk)){if(rows[rows.length-1].length){rows[rows.length-1].push({sp:true,w:sp});x+=sp}return}
+      const t=pdfSafe(p.tk);if(!t)return;const w=doc.getTextWidth(t);
+      if(x+w>X1&&rows[rows.length-1].length){const r=rows[rows.length-1];while(r.length&&r[r.length-1].sp)r.pop();rows.push([]);x=X0}
+      rows[rows.length-1].push({p,t,w});x+=w});
+    need(rows.length*LH+1.5);
+    doc.setFontSize(8);doc.setTextColor(...hex(MUTE));doc.text(String(n),X0-2.5,y,{align:'right'});doc.text(String(l.syl),X1+4,y);
+    if(l.multi){const bx=X1+10;doc.setFillColor(...hex('#e8432a'));doc.roundedRect(bx,y-3.3,8.5,4.4,1,1,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.text('×'+l.multi,bx+4.25,y-.2,{align:'center'});doc.setFont('helvetica','normal')}
+    doc.setFontSize(FS);
+    rows.forEach(r=>{let x=X0;r.forEach(it=>{if(it.sp){x+=it.w;return}const c=it.p.k&&an.col[it.p.k];
+      if(c&&!it.p.soft){doc.setFillColor(...hex(c));doc.roundedRect(x-.5,y-4.2,it.w+1,5.6,.8,.8,'F');doc.setTextColor(...hex(DARK))}else doc.setTextColor(...hex(INK));
+      doc.text(it.t,x,y);if(c&&it.p.soft){doc.setDrawColor(...hex(c));doc.setLineWidth(.7);doc.line(x,y+1.4,x+it.w,y+1.4)}x+=it.w});y+=LH});
+    y+=1.4});
+  const sec=(hd,items,color)=>{if(!items||!items.length)return;need(16);y+=5;doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...hex(ACC));doc.text(pdfSafe(hd),M,y);y+=7;
+    doc.setFont('helvetica','normal');doc.setFontSize(10.5);items.forEach(t=>{const L=doc.splitTextToSize(pdfSafe(t),PW-2*M-5);need(L.length*5+2);doc.setTextColor(...hex(color));doc.text('•',M,y);L.forEach(s=>{doc.text(s,M+5,y);y+=5});y+=1.5})};
+  sec('Juegos de palabras y notas',notes,INK);sec('Para revisar',warns,MUTE);
+  return doc.output('blob')}
+const fname=t=>(flat(t||'letra').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'letra').slice(0,60);
+async function exportPDF(o,btn){const dl=await dlP;if(!dl){toast('Bajar archivos no está disponible acá');return}
+  const old=btn.textContent;btn.disabled=true;btn.textContent='Armando PDF…';
+  try{const blob=await makePDF(o);await dl.save({filename:fname(o.title)+'.pdf',data:blob});toast('PDF listo')}
+  catch(e){const c=e&&e.code;toast(c==='declined'?'Descarga cancelada':c==='host_unavailable'?'Esta app no deja guardar archivos: abrí la Libreta en el navegador':c==='rate_limited'?'Esperá un toque y probá de nuevo':e&&e.message==='load'?'No pude cargar el generador de PDF':'No pude armar el PDF')}
+  finally{btn.disabled=false;btn.textContent=old}}
+$('#pdf').onclick=()=>{const l=cur();if(!l.body.trim()){toast('La letra está vacía');return}const an=analyze(l.body);const bars=an.lines.filter(x=>x.ws.length).length;
+  exportPDF({title:l.title||'Sin título',sub:`${G().n} · ${l.mode==='batalla'?'Batalla escrita'+(l.rival.n?' vs '+l.rival.n:''):'Tema'} · ${bars} barras · ${new Date().toLocaleDateString('es-AR')}`,text:l.body,notes:l.notas||[],warns:checks(l.body,an).map(([k,m])=>k+': '+m)},$('#pdf'))};
+
+/* ---------- ideas ---------- */
+function addIdea(t,src){S.ideas.unshift({id:mkid('i'),t,ts:Date.now(),src:src||'yo'});saveIdeas();renderIdeas()}
+$('#i-form').addEventListener('submit',e=>{e.preventDefault();const v=$('#i-in').value.trim();if(!v)return;addIdea(v);$('#i-in').value=''});
+function renderIdeas(){const el=$('#i-list');if(!S.ideas.length){el.innerHTML='<p class="empty">Todavía no guardaste ideas.</p>';return}
+  el.innerHTML=S.ideas.map(x=>`<div class="item"><div><div class="t">${esc(x.t)}</div><div class="m">${new Date(x.ts).toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</div></div><div class="row"><button class="mini" data-u="${esc(x.id)}">Usar</button><button class="mini" data-c="${esc(x.id)}">Copiar</button><button class="mini" data-x="${esc(x.id)}">Borrar</button></div></div>`).join('');
+  el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const x=S.ideas.find(i=>i.id===b.dataset.u);if(x){showView('escribir');insert(x.t,null,x.src==='ia'?'ia':'yo')}});
+  el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const x=S.ideas.find(i=>i.id===b.dataset.c);if(x)copy(x.t)});
+  el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{S.ideas=S.ideas.filter(i=>i.id!==b.dataset.x);saveIdeas();renderIdeas()})}
+
+/* ---------- mis letras ---------- */
+function ago(t){const m=Math.round((Date.now()-t)/60000);if(m<1)return'recién';if(m<60)return`hace ${m} min`;const h=Math.round(m/60);if(h<24)return`hace ${h} h`;return new Date(t).toLocaleDateString('es-AR',{day:'numeric',month:'short'})}
+let armed=null,lf='all';
+function renderLetras(){const el=$('#l-list');const all=Object.values(S.letras).sort((a,b)=>b.up-a.up);
+  const used=[...new Set(all.map(l=>l.gen||'rap'))];if(lf!=='all'&&!used.includes(lf))lf='all';
+  $('#l-filt').innerHTML=used.length>1?[['all','Todas'],...Object.keys(GEN).filter(k=>used.includes(k)).map(k=>[k,GEN[k].n])].map(([k,n])=>`<button class="chip" data-f2="${k}" aria-pressed="${lf===k}">${esc(n)}</button>`).join(''):'';
+  $('#l-filt').querySelectorAll('[data-f2]').forEach(b=>b.onclick=()=>{lf=b.dataset.f2;renderLetras()});
+  const L=lf==='all'?all:all.filter(l=>(l.gen||'rap')===lf);
+  if(!L.length){el.innerHTML='<p class="empty">No hay letras todavía.</p>';return}
+  el.innerHTML=L.map(l=>{const n=l.body.split('\n').filter(x=>x.trim()).length;return`<div class="item"><div><div class="t">${esc(l.title||l.body.split('\n')[0]||'Sin título')}</div><div class="m"><span class="gtag">${esc((GEN[l.gen]||GEN.rap).n)}</span> ${l.mode==='batalla'?'Batalla'+(l.rival.n?' vs '+esc(l.rival.n):''):'Tema'} · ${n} barra${n===1?'':'s'} · ${ago(l.up)}${l.id===S.cur?' · abierta':''}</div></div><div class="row"><button class="mini" data-o="${esc(l.id)}">Abrir</button><button class="mini" data-d="${esc(l.id)}">${armed===l.id?'¿Seguro?':'Borrar'}</button></div></div>`}).join('');
+  el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.o;local();loadEditor();showView('escribir')});
+  el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const id=b.dataset.d;if(armed!==id){armed=id;renderLetras();return}armed=null;delete S.letras[id];cloud(id,null);
+    if(S.cur===id){const r=Object.values(S.letras).sort((a,b)=>b.up-a.up);if(r.length)S.cur=r[0].id;else newLetra('tema');loadEditor()}local();renderLetras()})}
+$('#n-tema').onclick=()=>{newLetra('tema',lf!=='all'?lf:null);loadEditor();showView('escribir')};
+$('#n-bat').onclick=()=>{newLetra('batalla');loadEditor();setMode('batalla');showView('escribir')};
+
+/* ---------- beat y tomas ---------- */
+const audio=new Audio();audio.loop=true;audio.volume=.8;const tk=new Audio();let beats=[],takes=[];
+let ac=null,metro=null,mcount=0;
+function click(){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=mcount%4===0?1500:1000;g.gain.setValueAtTime(.35,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.06);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.07);mcount++}
+function startMetro(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){toast('No puedo sonar el metrónomo');return}
+  const bpm=Math.min(180,Math.max(60,+$('#bpm').value||90));mcount=0;click();metro=setInterval(click,60000/bpm);setPlay(true)}
+function stopAll(){audio.pause();clearInterval(metro);metro=null;setPlay(false)}
+function playing(){return!audio.paused||!!metro}
+function setPlay(on){$('#play').textContent=on?'❚❚':'▶';$('#play').setAttribute('aria-label',on?'Pausar':'Reproducir')}
+async function playBeat(fromStart){if(beats.length&&$('#bsel').value!==''){if(fromStart)audio.currentTime=0;try{await audio.play();setPlay(true)}catch(e){toast('No pude reproducir el beat')}}else if(!metro)startMetro()}
+$('#play').onclick=()=>{if(playing())stopAll();else playBeat()};
+$('#bin').addEventListener('change',e=>{const fs=[...e.target.files];fs.forEach(f=>beats.push({name:f.name.replace(/\.[^.]+$/,''),url:URL.createObjectURL(f)}));
+  if(fs.length){renderBeats();$('#bsel').value=String(beats.length-1);selBeat();toast(fs.length>1?`${fs.length} beats cargados`:'Beat cargado')}e.target.value=''});
+function renderBeats(){$('#bsel').innerHTML='<option value="">Metrónomo</option>'+beats.map((b,i)=>`<option value="${i}">${esc(b.name)}</option>`).join('')}
+function selBeat(){const was=playing();stopAll();const v=$('#bsel').value;if(v!==''){audio.src=beats[+v].url;audio.load()}if(was)playBeat()}
+$('#bsel').addEventListener('change',selBeat);
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+audio.addEventListener('timeupdate',()=>{$('#btime').textContent=fmt(audio.currentTime)});
+audio.addEventListener('ended',()=>setPlay(false));
+$('#vol').addEventListener('input',e=>audio.volume=+e.target.value);
+$('#loop').onclick=()=>{audio.loop=!audio.loop;$('#loop').setAttribute('aria-pressed',audio.loop);$('#loop').textContent='Loop: '+(audio.loop?'sí':'no')};
+$('#more').onclick=()=>{const p=$('#panel');p.hidden=!p.hidden;$('#more').setAttribute('aria-expanded',!p.hidden)};
+$('#tkin').addEventListener('change',e=>{const f=e.target.files[0];if(f){takes.unshift({id:mkid('t'),name:f.name.replace(/\.[^.]+$/,'')||'Toma',url:URL.createObjectURL(f)});renderTakes();toast('Toma cargada')}e.target.value=''});
+function renderTakes(){$('#takes').innerHTML=takes.map(t=>`<div class="tk"><span>${esc(t.name)}</span><button class="mini" data-p="${t.id}">▶ Sola</button><button class="mini" data-b="${t.id}">▶ Con beat</button><button class="mini" data-k="${t.id}" aria-label="Sacar toma">✕</button></div>`).join('');
+  $('#takes').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>playTake(b.dataset.p,false));
+  $('#takes').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>playTake(b.dataset.b,true));
+  $('#takes').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{takes=takes.filter(t=>t.id!==b.dataset.k);renderTakes()})}
+async function playTake(id,withBeat){const t=takes.find(x=>x.id===id);if(!t)return;stopAll();tk.pause();tk.src=t.url;tk.currentTime=0;
+  try{if(withBeat){if(!beats.length||$('#bsel').value===''){toast('Primero cargá un beat con +');return}audio.currentTime=0;await Promise.all([tk.play(),audio.play()]);setPlay(true)}else await tk.play()}catch(e){toast('No pude reproducir la toma')}}
+tk.addEventListener('ended',()=>{if(!audio.paused&&!audio.loop)return});
+
+/* ---------- freestyle ---------- */
+const WORDS='bondi mate birra laburo guita yuta barrio esquina fernet asado tribuna pibe chamuyo quilombo facha posta trucho bardo chabón pucho cancha subte feriado aguante escabio rescate cumbia tango pogo fogón terraza kiosco milanesa choripán empanada alfajor termo zapatillas gorra humo lluvia madrugada semáforo ventana moneda billetera batería señal pantalla sombra fuego hielo tinta micrófono parlante vinilo plaza ronda corona trofeo ring perro paloma cuervo tiburón río puerto puente tren andén peaje ruta frontera mapa brújula espejo cicatriz reloj herencia vecino almacén potrero conurbano remís delivery'.split(' ');
+const OBJ='un termo,una birome,un encendedor,una SUBE,un control remoto,una pava,un paraguas roto,unas ojotas,un candado,una heladera,un ventilador,un colchón,una escoba,un casco,un tupper,una linterna,un mate sin yerba,un cargador,una tarjeta de crédito,un dado,un espejo,un reloj de pared,una bicicleta,un cassette,una valija,una moneda de un peso,un ticket,una zapatilla sin cordones,un llavero,una foto vieja'.split(',');
+const TEMAS='El primer laburo,La plata no alcanza,Un domingo en la cancha,El barrio a las 3 de la mañana,Mi vieja,Volver a empezar,La fama,Las redes sociales,El bondi lleno,Un amor que no fue,El fin del mundo,Si fuera presidente,La escuela,Los amigos de siempre,Vivir en la ciudad,El tiempo,La envidia,El verano,Una noche de lluvia,La mentira,Un viaje,El silencio,La competencia,El miedo,La familia,El futuro,Los recuerdos,La inflación,El asado del domingo,La primera batalla'.split(',');
+let F={fmt:'palabras',on:false,t0:0,dur:60,int:10,next:0,timer:null,last:''};
+const pick=a=>{let x;do{x=a[Math.floor(Math.random()*a.length)]}while(a.length>1&&x===F.last);F.last=x;return x};
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(F.on)stopF();F.fmt=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('#f-skip').hidden=F.fmt==='4x4';$('#f-word').textContent='¿Listo?';$('#f-lab').textContent='Elegí el formato y dale';$('#f-clock').textContent=fmt(F.fmt==='4x4'?(+$('#f-int').value)*8:+$('#f-dur').value)});
+const FG={trap:{w:'cadena nave joyas madrugada flow humo lealtad traición billete escenario autotune noche ciudad celular',t:'Salir de la nada,Los que se fueron,La noche no termina,Lealtad,Mi vieja me espera despierta'},
+  drill:{w:'sombra frío capucha esquina silencio pasillo humo calle hielo sirena',t:'El pasillo,Nadie vio nada,Frío por dentro,La esquina de siempre'},
+  cumbia:{w:'bailanta pollera guitarra birra esquina baile vecina cumpleaños asado tribuna parlante',t:'La bailanta del sábado,La vecina,Me dejó por otro,El cumpleaños del barrio,Arriba las manos'},
+  rkt:{w:'previa joda DJ parlante zapatillas perreo rkt baile terraza fernet gorra',t:'La previa,Que suba el volumen,Toda la noche,El DJ no para'},
+  regg:{w:'perreo luna playa baile mirada noche discoteca piel calor ventana',t:'Esa noche,Te vi bailando,No me olvidás,Hasta que salga el sol'},
+  rnb:{w:'piel lluvia ventana silencio perfume mensaje madrugada abrazo carta foto',t:'El último mensaje,Tu perfume en mi ropa,Lo que no te dije,Volver a verte'},
+  rock:{w:'guitarra estadio grito ruido rebelde escenario motor tormenta fuego',t:'Que se caiga todo,El último show,Contra todos,Ruido'},
+  fusion:{w:'bandoneón arrabal milonga pampa zamba copla chacarera farol empedrado guitarra criolla',t:'El arrabal de hoy,Milonga para mi viejo,Zamba de la ciudad,Copla del colectivo'}};
+function pool(base,k){const g=FG[$('#f-gen').value];if(!g)return base;const extra=(k==='t'?g.t.split(','):g.w.split(' '));return Math.random()<.5?extra:base}
+function nextWord(){$('#f-word').textContent=F.fmt==='objetos'?pick(OBJ):F.fmt==='tematica'?pick(pool(TEMAS,'t')):pick(pool(WORDS,'w'))}
+$('#f-gen').innerHTML=Object.entries(GEN).map(([k,g])=>`<option value="${k}">${g.n}</option>`).join('');
+$('#f-skip').onclick=()=>{nextWord();if(F.on)F.next=(performance.now()-F.t0)/1000+F.int};
+function startF(){F.int=+$('#f-int').value;F.dur=F.fmt==='4x4'?F.int*8:+$('#f-dur').value;F.on=true;F.t0=performance.now();F.next=F.int;
+  $('#f-go').textContent='Cortar';
+  if(F.fmt==='4x4'){$('#f-lab').textContent='Entrada 1 de 8';$('#f-word').textContent='Te toca'}else{$('#f-lab').textContent=F.fmt==='tematica'?'Temática':F.fmt==='objetos'?'Objeto':'Palabra';nextWord()}
+  if($('#f-beat').checked)playBeat(true);F.timer=setInterval(tickF,200)}
+function tickF(){const el=(performance.now()-F.t0)/1000,rem=F.dur-el;$('#f-clock').textContent=fmt(Math.ceil(rem));$('#f-bar').style.width=Math.min(100,el/F.dur*100)+'%';
+  if(F.fmt==='4x4'){const n=Math.min(7,Math.floor(el/F.int));$('#f-lab').textContent=`Entrada ${n+1} de 8`;$('#f-word').textContent=n%2?'Le toca al rival':'Te toca'}
+  else if(F.fmt!=='tematica'&&el>=F.next){nextWord();F.next+=F.int}
+  if(rem<=0){stopF();$('#f-word').textContent='¡Tiempo!';$('#f-lab').textContent='Terminó la ronda'}}
+function stopF(){clearInterval(F.timer);F.on=false;$('#f-go').textContent='Arrancar';$('#f-bar').style.width='0';if($('#f-beat').checked&&playing())stopAll()}
+$('#f-go').onclick=()=>{if(F.on){stopF();$('#f-word').textContent='¿Otra?'}else startF()};
+['#f-dur','#f-int'].forEach(s=>$(s).addEventListener('change',()=>{if(!F.on)$('#f-clock').textContent=fmt(F.fmt==='4x4'?(+$('#f-int').value)*8:+$('#f-dur').value)}));
+
+/* ---------- huella de autoría ---------- */
+const isHead=x=>/^\s*¡[^!¡\n]{1,40}!\s*$/.test(x);
+const toks=s=>flat(s).replace(/[^a-zñ0-9 ]/g,' ').split(/\s+/).filter(Boolean);
+function addAi(l,t){l.aiLines=l.aiLines||[];String(t).split('\n').map(x=>x.trim()).filter(x=>x&&!isHead(x)).forEach(x=>{if(!l.aiLines.includes(x))l.aiLines.push(x)});if(l.aiLines.length>1500)l.aiLines=l.aiLines.slice(-1500)}
+Object.values(S.letras).forEach(l=>{if(l.ai&&!l.aiLines)addAi(l,l.body)});
+function simil(a,b){const A=toks(a),B=toks(b);if(!A.length||!B.length)return 0;const m=new Map();B.forEach(w=>m.set(w,(m.get(w)||0)+1));let c=0;A.forEach(w=>{const n=m.get(w);if(n){c++;m.set(w,n-1)}});return c/Math.max(A.length,B.length)}
+function huella(l){const ai=l.aiLines||[],aiN=ai.map(a=>toks(a).join(' '));const lines=l.body.split('\n').filter(x=>x.trim()&&!isHead(x));
+  const res=lines.map(x=>{const fx=toks(x).join(' ');let best=0;for(let i=0;i<ai.length;i++){if(aiN[i]===fx){best=1;break}const s=simil(x,ai[i]);if(s>best)best=s}return{t:x,k:best>=.999?'ia':best>=.5?'edit':'tuya'}});
+  const c={tuya:0,edit:0,ia:0};res.forEach(r=>c[r.k]++);const n=res.length;return{res,c,n,pct:n?Math.round((c.tuya+c.edit*.5)/n*100):0}}
+function panel(node){const o=$('#out');o.innerHTML='';o.appendChild(node);o.closest('.card').scrollIntoView({behavior:'smooth',block:'start'})}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+$('#b-hue').onclick=()=>{const l=cur();if(!l.body.trim()){toast('La letra está vacía');return}const H=huella(l),d=el('div','res');
+  d.appendChild(el('h3','ph','Huella de autoría'));
+  const bar=el('div','hbar');[['tuya','#5fdcec'],['edit','#ffe14d'],['ia','#ff8ccb']].forEach(([k,c])=>{const s=el('i');s.style.width=(H.n?H.c[k]/H.n*100:0)+'%';s.style.background=c;bar.appendChild(s)});d.appendChild(bar);
+  d.appendChild(el('p','',`Autoría estimada: ${H.pct}% tuya. ${H.c.tuya} barras escritas por vos, ${H.c.edit} del socio que editaste y ${H.c.ia} del socio sin tocar.`));
+  d.appendChild(el('p','m',H.pct>=70?'Va bien: la mayor parte del tema es tuya.':'Antes de registrarlo a tu nombre, reescribí con tus palabras las barras del socio que no tocaste.'));
+  const ia=H.res.filter(r=>r.k==='ia');if(ia.length){d.appendChild(el('p','sub','Barras del socio sin editar (reescribilas):'));const ul=el('ul','hl');ia.slice(0,40).forEach(r=>ul.appendChild(el('li','',r.t)));d.appendChild(ul)}
+  d.appendChild(el('p','m','Es una estimación de la app para orientarte, no un certificado. Las barras que sumaste antes de esta versión no tienen huella, salvo las de Tema completo.'));panel(d)};
+
+/* ---------- para Flow Music ---------- */
+const GEN_EN={rap:'boom bap hip hop, dusty swung drums, vinyl crackle, jazzy piano chops, deep warm bassline',trap:'trap, hard 808 bass, rolling hi-hats with triplets, dark atmospheric synths, melodic pads',drill:'drill, sliding 808 bass, syncopated drill drums, dark piano and strings, eerie choir',cumbia:'Argentine cumbia villera, keyboard lead melody, güira and timbales, bouncy bass, party energy',rkt:'RKT, Argentine cumbia mixed with reggaeton dembow, cumbia triplets, punchy bass, party DJ energy',regg:'reggaeton, dembow rhythm, perreo, warm synth bass, tropical plucks',rnb:'contemporary R&B, smooth electric piano, soft trap drums, lush pads, intimate',rock:'rap rock, distorted electric guitars, live drums, heavy bass, stadium energy',fusion:'Argentine fusion hip hop, bandoneon and tango strings with criollo guitar and folk percussion over modern hip hop drums'};
+const MOODS=[['Oscuro','dark'],['Triste','melancholic'],['Fiesta','party, energetic'],['Épico','epic'],['Romántico','romantic'],['Agresivo','aggressive'],['Nostálgico','nostalgic'],['Relajado','chill, laid back']];
+const SEC_EN=n=>n.replace(/^Estrofa/,'Verse').replace(/^Estribillo/,'Chorus').replace(/^Puente/,'Bridge');
+function parseSecs(body){const out=[];let c=null;body.split('\n').forEach(x=>{const m=x.match(/^\s*¡([^!¡\n]{1,40})!\s*$/);
+  if(m){const nm=m[1],cm=nm.match(/(.+?)\s*·\s*(\d+)\s*compases/);c={name:(cm?cm[1]:nm).replace(/\s*\(cantado\)/,'').trim(),n:cm?+cm[2]:0,inst:!!cm,sung:/cantado/.test(nm),lines:[]};out.push(c)}
+  else if(x.trim()){if(!c){c={name:'Estrofa',n:0,lines:[]};out.push(c)}if(!c.inst){c.n++;c.lines.push(x.trim())}}});return out}
+let FM={mood:'',extra:'',voz:'inst',gv:'masculina'};
+$('#b-flow').onclick=()=>{const l=cur();FM.extra='';const d=el('div','res');d.appendChild(el('h3','ph','Para Flow Music'));
+  d.appendChild(el('p','m','Arma el pedido para pegar en Flow Music. Después bajás el beat y lo cargás acá con el +.'));
+  d.insertAdjacentHTML('beforeend',`<div class="row" style="margin:6px 0"><button class="chip" data-v2="inst">Solo instrumental</button><button class="chip" data-v2="voz">Maqueta con mi letra</button></div>
+  <div class="row"><div style="flex:1"><label class="sub" for="fm-bpm">BPM</label><input class="inp" id="fm-bpm" type="number" min="50" max="200" value="${G().bpm}"></div><div style="flex:1" id="fm-gvw"><label class="sub" for="fm-gv">Voz</label><select class="inp" id="fm-gv"><option>masculina</option><option>femenina</option></select></div></div>
+  <div class="sub" style="margin-top:8px">Clima</div><div class="row" id="fm-mood">${MOODS.map(([e])=>`<button class="chip" data-m="${e}">${e}</button>`).join('')}</div>
+  <div class="row" style="margin:8px 0"><button class="mini" id="fm-ai">Que el socio proponga el sonido</button><span class="sub" id="fm-st"></span></div>
+  <textarea class="inp" id="fm-out" rows="9" readonly></textarea><div class="ra" style="margin-top:6px"><button id="fm-copy">Copiar pedido</button></div>
+  <p class="m">Va en inglés porque los modelos de música lo entienden mejor. No nombra artistas: describe el sonido.</p>`);
+  panel(d);const draw=()=>{d.querySelectorAll('[data-v2]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v2===FM.voz));d.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===FM.mood));$('#fm-gvw').hidden=FM.voz!=='voz';$('#fm-out').value=flowPrompt(cur())};
+  d.querySelectorAll('[data-v2]').forEach(b=>b.onclick=()=>{FM.voz=b.dataset.v2;draw()});d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{FM.mood=FM.mood===b.dataset.m?'':b.dataset.m;draw()});
+  $('#fm-bpm').addEventListener('input',draw);$('#fm-gv').addEventListener('change',e=>{FM.gv=e.target.value;draw()});$('#fm-copy').onclick=()=>copy($('#fm-out').value);
+  $('#fm-ai').onclick=async()=>{const s=await sampleP;if(!s){toast('La IA no está disponible acá');return}$('#fm-st').textContent='Escuchando la letra…';
+    try{const r=await callJSON(s,`${genLine()}\nLetra:\n${l.body.split('\n').slice(0,60).join('\n')}\n\nPensá como productor: qué sonido le queda a esta letra. Respondé SOLO JSON válido: {"clima":"una de: ${MOODS.map(m=>m[0]).join(', ')}","extra":"una o dos frases EN INGLÉS describiendo instrumentos, textura y energía del beat, sin nombrar artistas ni canciones"}`);
+      if(r&&r.clima){const m=MOODS.find(x=>flat(x[0])===flat(String(r.clima)));if(m)FM.mood=m[0]}if(r&&r.extra)FM.extra=String(r.extra).slice(0,400);$('#fm-st').textContent='Listo';draw()}catch(e){$('#fm-st').textContent='No salió, probá de nuevo'}};
+  draw()};
+function flowPrompt(l){const k=l.gen||'rap',bpm=+$('#fm-bpm').value||G().bpm,secs=parseSecs(l.body),m=MOODS.find(x=>x[0]===FM.mood);
+  const st=secs.length?secs.map(s=>`${SEC_EN(s.name)} ${s.inst?s.n:Math.max(4,s.n)} bars${s.inst?' instrumental':''}`).join(', '):'Intro 4 bars, Verse 16 bars, Chorus 8 bars, Verse 16 bars, Chorus 8 bars, Outro 4 bars';
+  let p=`${GEN_EN[k]}, ${bpm} BPM${m?', '+m[1]+' mood':''}.${FM.extra?' '+FM.extra:''}`;
+  if(FM.voz==='inst')return p+`\nInstrumental only, no vocals. Structure: ${st}. Keep the verses spacious to leave room for rap vocals and make the choruses fuller, with drops and fills between sections.`;
+  const sung=secs.some(s=>s.sung);p+=`\n${FM.gv==='femenina'?'Female':'Male'} rap vocals in Argentine Spanish (Rioplatense accent)${sung?', melodic sung chorus':''}. Structure: ${st}.\nLyrics:\n`;
+  return p+(secs.length?secs.filter(s=>!s.inst&&s.lines.length).map(s=>`[${SEC_EN(s.name)}]\n${s.lines.join('\n')}`).join('\n\n'):l.body)}
+
+/* ---------- kit de registro ---------- */
+const MUS=['Compuesta por mí','Productor con licencia exclusiva o cesión por escrito','Beat con licencia no exclusiva (leasing)','Generada con IA (Flow Music u otra)','Todavía no tengo la música'];
+$('#b-kit').onclick=()=>{const l=cur();if(!l.body.trim()){toast('La letra está vacía');return}l.reg=l.reg||{coaut:'',mus:0,prod:''};const A=S.cfg.autor,H=huella(l),d=el('div','res');
+  d.appendChild(el('h3','ph','Kit de registro'));d.appendChild(el('p','m','Arma un PDF con la ficha de la obra, la letra en limpio y los pasos para registrarla en Argentina.'));
+  d.insertAdjacentHTML('beforeend',`<label class="sub" for="k-n">Nombre y apellido (como en tu DNI)</label><input class="inp" id="k-n">
+  <label class="sub" for="k-s">Nombre artístico</label><input class="inp" id="k-s">
+  <label class="sub" for="k-c">Coautores (uno por línea: nombre - qué hizo - %)</label><textarea class="inp" id="k-c" rows="2" placeholder="Ej: Juan Pérez - música - 50%"></textarea>
+  <label class="sub" for="k-m">La música</label><select class="inp" id="k-m">${MUS.map((m,i)=>`<option value="${i}">${m}</option>`).join('')}</select>
+  <label class="sub" for="k-p">Productor o fuente del beat (si corresponde)</label><input class="inp" id="k-p">
+  <div id="k-w" class="kw"></div><div class="ra" style="margin-top:8px"><button id="k-go">Bajar kit PDF</button></div>`);panel(d);
+  $('#k-n').value=A.n||'';$('#k-s').value=A.s||'';$('#k-c').value=l.reg.coaut||'';$('#k-m').value=String(l.reg.mus||0);$('#k-p').value=l.reg.prod||'';
+  const warn=()=>{const w=[],mu=+$('#k-m').value;if(H.pct<70)w.push(`La autoría estimada de la letra es ${H.pct}%. Reescribí las barras del socio que no tocaste antes de registrarla (mirá "Huella de autoría").`);
+    if(mu===2)w.push('Con licencia no exclusiva (leasing) el beat no es tuyo: podés usarlo según la licencia, pero no registrar la música a tu nombre.');
+    if(mu===3)w.push('Música generada con IA: puede no considerarse obra tuya y conviene revisar los términos de uso de la herramienta antes de distribuir.');
+    if(mu===1)w.push('Guardá el contrato de cesión o la licencia exclusiva firmada junto con el registro.');$('#k-w').replaceChildren(...w.map(x=>el('p','',x)))};
+  const sv=()=>{A.n=$('#k-n').value.trim();A.s=$('#k-s').value.trim();l.reg={coaut:$('#k-c').value,mus:+$('#k-m').value,prod:$('#k-p').value.trim()};saveCfg();touch();warn()};
+  ['#k-n','#k-s','#k-c','#k-p'].forEach(s=>$(s).addEventListener('change',sv));$('#k-m').addEventListener('change',sv);warn();
+  $('#k-go').onclick=()=>{sv();exportKit(l,H,$('#k-go'))}};
+async function makeKit(l,H){const J=await loadPDF();const doc=new J({unit:'mm',format:'a4'}),PW=210,PH=297,M=20,W=PW-2*M;let y=M;const A=S.cfg.autor;
+  const T=(t,o={})=>{doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(o.s||11);doc.setTextColor(...(o.c||[20,20,20]));doc.splitTextToSize(pdfSafe(t),o.w||W).forEach(s=>{if(y>PH-20){doc.addPage();y=M}doc.text(s,o.x||M,y);y+=(o.s||11)*.45+1.2})};
+  const fecha=new Date().toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'});
+  T('Ficha de la obra',{b:1,s:18});y+=3;
+  [['Título',l.title||'Sin título'],['Género',G().n],['Autor de la letra',(A.n||'(completar)')+(A.s?` (nombre artístico: ${A.s})`:'')],['Coautores',l.reg.coaut.trim()?l.reg.coaut.trim().split('\n').join('; '):'Ninguno'],['Música',MUS[l.reg.mus||0]+(l.reg.prod?` · ${l.reg.prod}`:'')],['Barras',String(H.n)],['Fecha del documento',fecha],['Última edición de la letra',new Date(l.up).toLocaleDateString('es-AR')]].forEach(([k,v])=>{const yy=y;T(k,{b:1,s:10,w:48});const y2=y;y=yy;T(v,{s:10,x:M+50,w:W-50});y=Math.max(y,y2)+1});
+  y+=4;T('Autoría de la letra (estimación de La Libreta del Flow)',{b:1,s:12});T(`${H.pct}% de autoría estimada: ${H.c.tuya} barras escritas por el autor, ${H.c.edit} sugeridas por la herramienta y editadas por el autor, ${H.c.ia} sugeridas por la herramienta sin editar.`,{s:10});
+  T('Esta estimación es orientativa y no constituye un certificado ni asesoramiento legal.',{s:9,c:[110,110,110]});
+  doc.addPage();y=M;T(l.title||'Sin título',{b:1,s:16});T(`Letra: ${A.n||''}${A.s?' ('+A.s+')':''}`,{s:10,c:[90,90,90]});y+=4;
+  l.body.split('\n').forEach(x=>{if(isHead(x)){y+=2;T(x.trim().replace(/^¡|!$/g,'').replace(/\s*·\s*(\d+)\s*compases/,' (instrumental, $1 compases)'),{b:1,s:11})}else if(!x.trim())y+=3;else T(x.trim(),{s:11})});
+  doc.addPage();y=M;T('Pasos para registrar el tema en Argentina',{b:1,s:16});y+=2;
+  ['1. Obra inédita (antes de publicar): depósito en la Dirección Nacional del Derecho de Autor (DNDA) por la plataforma TAD. Si es tu primera vez, existe el trámite "Primera canción", gratuito, por única vez y hasta 15 temas.','2. Cuando la publiques: inscripción de obra publicada musical (letra y música) en la DNDA, también por TAD. La obra tiene que estar publicada antes de iniciarlo.','3. La grabación: se registra aparte como fonograma en la DNDA. Si es digital, se puede hacer online.','4. Para cobrar: SADAIC como autor o compositor y AADI como intérprete.','5. Si la música es de otra persona: guardá el contrato de cesión o la licencia exclusiva firmada.','6. Guardá este PDF, los archivos de la letra y del beat con sus fechas como respaldo.'].forEach(t=>{T(t,{s:11});y+=2});
+  y+=4;T('Información general, no es asesoramiento legal. Confirmá requisitos y costos actualizados en argentina.gob.ar/justicia/derechodeautor y en las entidades correspondientes.',{s:9,c:[110,110,110]});
+  return doc.output('blob')}
+async function exportKit(l,H,btn){const dl=await dlP;if(!dl){toast('Bajar archivos no está disponible acá');return}const old=btn.textContent;btn.disabled=true;btn.textContent='Armando kit…';
+  try{const b=await makeKit(l,H);await dl.save({filename:'registro-'+fname(l.title)+'.pdf',data:b});toast('Kit listo')}catch(e){const c=e&&e.code;toast(c==='declined'?'Descarga cancelada':c==='host_unavailable'?'Esta app no deja guardar archivos: abrí la Libreta en el navegador':'No pude armar el kit')}finally{btn.disabled=false;btn.textContent=old}}
+
+/* ---------- fábrica de MIDI ---------- */
+const DR={K:36,S:38,C:39,R:37,CH:42,OH:46,CR:49,SH:70,GL:74,GS:73,TH:65,TL:66,CB:56,T1:48,T2:45,RD:51};
+const Q={m:[0,3,7],M:[0,4,7],'7':[0,4,7,10],m7:[0,3,7,10],M7:[0,4,7,11],P:[0,7,12]};
+const KEYS=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+const R8=a=>{const o=[];for(let b=0;b<4;b+=.5)o.push([b,a]);return o};
+const R16=(n,v)=>{const o=[];for(let b=0;b<4;b+=.25)o.push([b,n,b%1===0?v:v-25]);return o};
+const BK={
+  rap:{swing:.07,bass:33,bassMode:'kick',bassDur:.9,chord:4,chordMode:'bar',progs:[[[0,'m7'],[8,'M7'],[5,'m7'],[7,'m7']],[[0,'m7'],[5,'m7'],[0,'m7'],[8,'M7']]],
+    v:[[0,'K',110],[.75,'K',90],[2.5,'K',105],[1,'S',112],[3,'S',112],...R8('CH').map(([b])=>[b,'CH',b%1?62:88])],
+    c:[[0,'K',115],[.75,'K',95],[2.5,'K',110],[2.75,'K',85],[1,'S',118],[3,'S',118],...R8('CH').map(([b])=>[b,'CH',b%1?66:92]),[3.5,'OH',80]],
+    tip:['Para la batería buscá un kit de sonido "sucio" o vintage; el boom bap vive del bombo grueso y la caja seca.','En los acordes probá piano eléctrico o piano con un filtro que le saque brillo; si encontrás un loop de vinilo (vinyl crackle) en la Biblioteca, sumalo bajito.','Dejá el swing: los hi-hats un poco atrasados son los que le dan el "cabeceo".']},
+  trap:{swing:0,bass:38,bassMode:'kick808',chord:89,chordMode:'bar',progs:[[[0,'m'],[8,'M'],[3,'M'],[10,'M']],[[0,'m'],[0,'m'],[8,'M'],[7,'m']]],
+    v:[[0,'K',115],[1.5,'K',95],[2.75,'K',100],[2,'C',115],...R8('CH').map(([b])=>[b,'CH',b%1?70:90])],
+    c:[[0,'K',118],[1.5,'K',100],[2.25,'K',90],[2.75,'K',105],[2,'C',120],[2,'S',95],...R16('CH',92),[3.5,'OH',80]],
+    roll:1,tip:['El bajo es el 808: elegí un sintetizador de bajo con mucho grave y notas largas, que haga de bombo y bajo a la vez.','Los hi-hats son la firma del trap: en el último compás de cada parte hacé redobles (notas muy seguidas) y cambiales la velocidad.','Un pad oscuro o una campana (bell) para la melodía; menos es más.']},
+  drill:{swing:0,bass:38,bassMode:'kick808',chord:0,chordMode:'bar',progs:[[[0,'m'],[0,'m'],[8,'M'],[7,'M']],[[0,'m'],[1,'M'],[0,'m'],[7,'M']]],
+    v:[[0,'K',112],[1.25,'K',90],[2.75,'K',100],[2,'S',115],[3.5,'S',70],[0,'CH',88],[.75,'CH',70],[1.5,'CH',82],[2,'CH',88],[2.75,'CH',70],[3.25,'CH',80],[3.5,'CH',75]],
+    c:[[0,'K',115],[1.25,'K',95],[2.5,'K',90],[2.75,'K',105],[2,'S',118],[3.5,'S',80],[0,'CH',92],[.5,'CH',70],[.75,'CH',75],[1.5,'CH',85],[2,'CH',92],[2.75,'CH',75],[3.25,'CH',85],[3.5,'CH',80],[3.75,'CH',70]],
+    roll:1,tip:['El 808 del drill se desliza entre notas (glide): si tu sintetizador de bajo tiene "glide" o "portamento", subilo.','Los hi-hats van entrecortados, no parejos; la caja cae en el tercer tiempo.','Piano oscuro y cuerdas (strings) en tonalidad menor; un coro de fondo bajito suma mucho.']},
+  cumbia:{swing:0,bass:33,bassMode:'cumbia',chord:21,chordMode:'off',progs:[[[0,'m'],[5,'m'],[7,'M'],[0,'m']],[[0,'m'],[10,'M'],[8,'M'],[7,'M']]],
+    v:[[0,'K',105],[2,'K',105],[1,'TH',95],[3,'TH',95],...[0,1,2,3].flatMap(b=>[[b,'GL',88],[b+.5,'GS',70],[b+.75,'GS',75]])],
+    c:[[0,'K',110],[2,'K',110],[1,'TH',100],[3,'TH',100],[3.5,'TL',90],...[0,1,2,3].flatMap(b=>[[b,'GL',95],[b+.5,'GS',75],[b+.75,'GS',80]]),...R8('SH').map(([b])=>[b,'SH',60])],
+    tip:['El alma de la cumbia es la güira (o el güiro): buscá ese sonido o un loop de percusión latina en la Biblioteca.','En los acordes, el "teclado" de la cumbia villera es un sintetizador tipo acordeón o un lead; tocalos a contratiempo, cortitos.','El bajo va saltando entre la nota y su quinta; dejalo bien presente.']},
+  rkt:{swing:0,bass:38,bassMode:'kick',bassDur:.45,chord:81,chordMode:'off',progs:[[[0,'m'],[8,'M'],[3,'M'],[10,'M']],[[0,'m'],[10,'M'],[8,'M'],[10,'M']]],
+    v:[[0,'K',115],[1,'K',110],[2,'K',115],[3,'K',110],[.75,'S',105],[1.5,'S',100],[2.75,'S',105],[3.5,'S',100],...[0,1,2,3].flatMap(b=>[[b,'GL',80],[b+.5,'GS',65],[b+.75,'GS',70]])],
+    c:[[0,'K',118],[1,'K',112],[2,'K',118],[3,'K',112],[.75,'S',110],[1.5,'S',105],[2.75,'S',110],[3.5,'S',105],[.75,'C',90],[2.75,'C',90],...[0,1,2,3].flatMap(b=>[[b,'GL',88],[b+.5,'GS',70],[b+.75,'GS',75]]),...R8('CH').map(([b])=>[b,'CH',b%1?75:60])],
+    tip:['Es dembow con alma de cumbia: bombo en cada tiempo y la caja del reggaetón, más la güira de la cumbia.','Bajo con mucho golpe y notas cortas; un lead de sintetizador corto para el gancho.','Dejá un "break" antes del estribillo (sacá todo menos el bajo un compás) para que explote la pista.']},
+  regg:{swing:0,bass:38,bassMode:'kick',bassDur:.9,chord:4,chordMode:'off',progs:[[[0,'m'],[8,'M'],[3,'M'],[10,'M']],[[8,'M'],[10,'M'],[0,'m'],[0,'m']]],
+    v:[[0,'K',112],[1,'K',105],[2,'K',112],[3,'K',105],[.75,'S',100],[1.5,'S',95],[2.75,'S',100],[3.5,'S',95],...R8('CH').map(([b])=>[b,'CH',b%1?72:55])],
+    c:[[0,'K',115],[1,'K',110],[2,'K',115],[3,'K',110],[.75,'S',108],[1.5,'S',102],[2.75,'S',108],[3.5,'S',102],[.75,'C',90],[1.5,'C',85],[2.75,'C',90],[3.5,'C',85],...R16('SH',70)],
+    tip:['El dembow no se toca: bombo en los cuatro tiempos y la caja en el contratiempo. La personalidad va en los sonidos.','Bajo sintetizado cálido y un pluck o piano tropical en los acordes.','El estribillo abre el tema: armá la pista para que ese primer estribillo ya tenga todo.']},
+  rnb:{swing:.04,bass:33,bassMode:'kick',bassDur:1.4,chord:4,chordMode:'bar',progs:[[[8,'M7'],[7,'m7'],[0,'m7'],[5,'m7']],[[0,'m7'],[5,'m7'],[10,'M7'],[8,'M7']]],
+    v:[[0,'K',100],[1.75,'K',80],[2.5,'K',95],[1,'C',95],[3,'C',95],[2.75,'R',55],...R16('CH',70)],
+    c:[[0,'K',105],[1.75,'K',85],[2.5,'K',100],[1,'C',100],[1,'S',80],[3,'C',100],[3,'S',80],[2.75,'R',60],...R16('CH',74),[3.5,'OH',70]],
+    tip:['Piano eléctrico (tipo Rhodes) es el sonido del R&B; si tenés "Lounge Lizard", es ese.','Batería suave, palmas en vez de caja dura, y hi-hats delicados.','Dejá aire: el protagonista es la voz, el beat la acompaña.']},
+  rock:{swing:0,bass:34,bassMode:'eighths',chord:30,chordMode:'eighths',power:1,progs:[[[0,'m'],[8,'M'],[3,'M'],[10,'M']],[[0,'m'],[3,'M'],[10,'M'],[8,'M']]],
+    v:[[0,'K',115],[2,'K',110],[2.5,'K',100],[1,'S',118],[3,'S',118],...R8('CH').map(([b])=>[b,'CH',b%1?70:90])],
+    c:[[0,'K',120],[.5,'K',95],[2,'K',115],[2.5,'K',105],[1,'S',122],[3,'S',122],...R8('RD').map(([b])=>[b,'RD',b%1?75:95])],
+    tip:['Guitarras distorsionadas en power chords: si no tenés una guitarra virtual buena, buscá loops de guitarra rock en la Biblioteca.','Batería de verdad (Studio Drums si lo tenés), con platillo (crash) al empezar cada estribillo.','En el estribillo duplicá la guitarra en otra pista y paneala a los costados: suena gigante.']},
+  fusion:{swing:.06,bass:32,bassMode:'kick',bassDur:.9,chord:23,chordMode:'tango',progs:[[[0,'m'],[5,'m'],[7,'7'],[0,'m']],[[0,'m'],[8,'M'],[7,'7'],[0,'m']]],
+    v:[[0,'K',108],[.75,'K',88],[2.5,'K',100],[1,'S',108],[3,'S',108],...R8('SH').map(([b])=>[b,'SH',b%1?55:72])],
+    c:[[0,'K',112],[.75,'K',92],[2.5,'K',105],[2.75,'K',85],[1,'S',112],[3,'S',112],...R8('CH').map(([b])=>[b,'CH',b%1?62:85]),[3.5,'OH',75]],
+    tip:['Los acordes van con acordeón o bandoneón (en General MIDI es "Tango Accordion"), marcados como en el tango.','Si querés el lado folklore, cambiá el acordeón por guitarra criolla (nylon) y buscá un bombo legüero entre los loops.','La batería es de hip hop: la mezcla de los dos mundos es la gracia.']}};
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const kindOf=n=>/^intro/i.test(n)?'intro':/^outro/i.test(n)?'outro':/^estribillo|chorus/i.test(n)?'hook':/^puente/i.test(n)?'bridge':'verse';
+function beatSecs(mode,gen){const l=cur();if(mode==='letra'){const p=parseSecs(l.body).filter(s=>s.n>0);if(p.length)return p.map(s=>({name:s.name,bars:s.inst?s.n:Math.max(4,Math.ceil(s.n/4)*4)}))}
+  let e=0;const prev=SG.secs;return suggest(64).map(x=>({name:x.k==='estrofa'?`Estrofa ${++e}`:SN[x.k],bars:x.n}))}
+function buildBeat(o){const B=BK[o.gen]||BK.rap,R=rng(o.seed),prog=B.progs[o.seed%B.progs.length],key=o.key;
+  const bassRoot=(()=>{let r=36+key;return r>40?r-12:r})(),chRoot=(()=>{let r=60+key;return r>64?r-12:r})();
+  const extraK=R()<.5,ev={drums:[],bass:[],chords:[]},secs=[];let bar=0;
+  const sw=b=>B.swing&&Math.abs(b%1-.5)<1e-6?b+B.swing:b;
+  o.secs.forEach(s=>{const k=kindOf(s.name);secs.push({name:s.name,start:bar,bars:s.bars,k});
+    for(let i=0;i<s.bars;i++,bar++){const t0=bar*4,last=i===s.bars-1,[deg,qual]=prog[i%prog.length],cv=k==='hook'?92:k==='verse'?72:62;
+      if(i===0&&(k==='hook'||k==='verse'||k==='outro'))ev.drums.push({b:t0,n:DR.CR,v:k==='hook'?105:80,d:.5});
+      let pat=k==='hook'?B.c:B.v;
+      if(k==='intro'||k==='outro')pat=pat.filter(([,n])=>['CH','SH','GL','GS'].includes(n)).map(([b,n,v])=>[b,n,v-15]);
+      if(k==='bridge')pat=pat.filter(([,n])=>!['K','CR'].includes(n)).map(([b,n,v])=>[b,n,v-10]);
+      if(k==='outro'&&last)pat=[];
+      pat.forEach(([b,n,v])=>{if(last&&k!=='outro'&&b>=3&&['S','C','K'].includes(n))return;ev.drums.push({b:t0+sw(b),n:DR[n],v:Math.max(30,Math.min(127,v+Math.round((R()-.5)*10))),d:.1})});
+      if(extraK&&(k==='verse'||k==='hook')&&!last)ev.drums.push({b:t0+(o.gen==='rap'||o.gen==='fusion'?1.75:3.25),n:DR.K,v:80,d:.1});
+      if(last&&k!=='outro'&&k!=='intro'){if(B.roll&&R()<.85){for(let x=3;x<4;x+=1/6)ev.drums.push({b:t0+x,n:DR.CH,v:70+Math.round(x*5),d:.05})}
+        else[[3,'S',100],[3.25,'T1',95],[3.5,'T2',100],[3.75,'S',110]].forEach(([b,n,v])=>ev.drums.push({b:t0+b,n:DR[n],v,d:.1}))}
+      else if(B.roll&&(k==='hook'||k==='verse')&&i%2===1&&R()<.35){for(let x=3.5;x<4;x+=.125)ev.drums.push({b:t0+x,n:DR.CH,v:75,d:.05})}
+      const notes=B.power?Q.P.map(x=>chRoot-12+deg+x):Q[qual].map(x=>chRoot+deg+x);
+      if(k!=='outro'||!last||true){const add=(b,d,v)=>notes.forEach(n=>ev.chords.push({b:t0+b,n,v,d}));
+        if(B.chordMode==='bar'||k==='intro'||k==='outro'||k==='bridge')add(0,3.9,cv);
+        else if(B.chordMode==='off')[.5,1.5,2.5,3.5].forEach(b=>add(b,.35,cv));
+        else if(B.chordMode==='eighths')for(let b=0;b<4;b+=.5)add(b,.4,cv-(b%1?10:0));
+        else if(B.chordMode==='tango')[[0,.7],[1,.4],[2,.7],[3,.4]].forEach(([b,d])=>add(b,d,cv+(b%2?0:10)))}
+      if(k==='intro'||(k==='outro'&&last))continue;
+      const root=bassRoot+deg,bv=k==='hook'?110:k==='bridge'?85:100;
+      if(k==='bridge'){ev.bass.push({b:t0,n:root,v:bv,d:3.8});continue}
+      if(B.bassMode==='cumbia')[[0,0,.45],[1,7,.4],[2,0,.45],[3,7,.4],[3.5,12,.3]].forEach(([b,x,d])=>ev.bass.push({b:t0+b,n:root+x,v:bv,d}));
+      else if(B.bassMode==='eighths')for(let b=0;b<4;b+=.5)ev.bass.push({b:t0+b,n:root,v:bv-(b%1?10:0),d:.4});
+      else{const ks=pat.filter(([,n])=>n==='K').map(([b])=>b).sort((a,b)=>a-b);if(!ks.length||ks[0]>0)ks.unshift(0);
+        ks.forEach((b,j)=>{if(last&&b>=3)return;const nx=j+1<ks.length?ks[j+1]:4,d=B.bassMode==='kick808'?Math.max(.25,nx-b-.05):Math.min(B.bassDur||.9,nx-b-.05);
+          ev.bass.push({b:t0+b,n:root+(B.bassMode==='kick808'&&j>0&&R()<.2?12:0),v:bv,d})})}}});
+  return{ev,secs,bars:bar,bpm:o.bpm,gen:o.gen,key,B}}
+/* MIDI */
+const PPQ=480,u32=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255],u16=n=>[n>>8&255,n&255];
+function vlq(n){const b=[n&127];while(n>>=7)b.unshift((n&127)|128);return b}
+const ascii=s=>[...String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'')].map(c=>c.charCodeAt(0)&127);
+function chunk(evs){evs.sort((a,b)=>a.t-b.t||a.o-b.o);const out=[];let last=0;for(const e of evs){const d=vlq(Math.max(0,e.t-last));for(const x of d)out.push(x);for(const x of e.d)out.push(x);last=e.t}
+  out.push(0,255,47,0);return[77,84,114,107,...u32(out.length)].concat(out)}
+function metaTrack(R,title){const e=[{t:0,o:0,d:[255,3,...vlq(ascii(title).length),...ascii(title)]},{t:0,o:0,d:[255,81,3,...u32(Math.round(6e7/R.bpm)).slice(1)]},{t:0,o:0,d:[255,88,4,4,2,24,8]}];
+  R.secs.forEach(s=>{const a=ascii(s.name);e.push({t:s.start*4*PPQ,o:0,d:[255,6,...vlq(a.length),...a]})});return chunk(e)}
+function noteTrack(name,ch,prog,list){const a=ascii(name),e=[{t:0,o:0,d:[255,3,...vlq(a.length),...a]},{t:0,o:0,d:[192|ch,prog]}];
+  list.forEach(x=>{const t=Math.round(x.b*PPQ),d=Math.max(10,Math.round(x.d*PPQ));e.push({t,o:1,d:[144|ch,x.n,x.v]},{t:t+d,o:0,d:[128|ch,x.n,0]})});return chunk(e)}
+function midiBytes(tracks){const h=[77,84,104,100,0,0,0,6,0,1,...u16(tracks.length),...u16(PPQ)];let len=h.length;tracks.forEach(t=>len+=t.length);const u=new Uint8Array(len);let p=0;u.set(h,p);p+=h.length;tracks.forEach(t=>{u.set(t,p);p+=t.length});return u}
+/* ZIP (sin compresión) */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+const le32=n=>[n&255,n>>>8&255,n>>>16&255,n>>>24&255],le16=n=>[n&255,n>>>8&255];
+function zipBlob(files){const parts=[],cen=[];let off=0;files.forEach(f=>{const name=new TextEncoder().encode(f.name),data=typeof f.data==='string'?new TextEncoder().encode(f.data):f.data,c=crc32(data);
+    const lh=new Uint8Array([80,75,3,4,20,0,0,8,0,0,0,0,0,0,...le32(c),...le32(data.length),...le32(data.length),...le16(name.length),0,0]);parts.push(lh,name,data);
+    cen.push(new Uint8Array([80,75,1,2,20,0,20,0,0,8,0,0,0,0,0,0,...le32(c),...le32(data.length),...le32(data.length),...le16(name.length),0,0,0,0,0,0,0,0,0,0,0,0,...le32(off)]),name);off+=lh.length+name.length+data.length});
+  let cl=0;cen.forEach(x=>cl+=x.length);const end=new Uint8Array([80,75,5,6,0,0,0,0,...le16(files.length),...le16(files.length),...le32(cl),...le32(off),0,0]);return new Blob([...parts,...cen,end],{type:'application/zip'})}
+/* preview con WebAudio */
+let BT={gen:null,bpm:90,key:9,seed:1,mode:'letra',R:null},PV={ctx:null,timer:null,t0:0,i:0,list:[],playing:false};
+let noiseBuf=null;
+function voice(ac,dst,kind,n,t,v,d,R){const g=ac.createGain();g.connect(dst);const vel=v/127;
+  const noise=(hp,lp,dec,gain)=>{if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const a=noiseBuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+    const s=ac.createBufferSource();s.buffer=noiseBuf;let node=s;if(hp){const f=ac.createBiquadFilter();f.type='highpass';f.frequency.value=hp;node.connect(f);node=f}if(lp){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;node.connect(f);node=f}
+    const gg=ac.createGain();gg.gain.setValueAtTime(gain*vel,t);gg.gain.exponentialRampToValueAtTime(.001,t+dec);node.connect(gg);gg.connect(g);s.start(t);s.stop(t+dec+.05)};
+  const tone=(type,f0,f1,dec,gain)=>{const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+Math.min(dec,.15));const gg=ac.createGain();gg.gain.setValueAtTime(gain*vel,t);gg.gain.exponentialRampToValueAtTime(.001,t+dec);o.connect(gg);gg.connect(g);o.start(t);o.stop(t+dec+.05)};
+  if(kind==='drums'){switch(n){case DR.K:tone('sine',150,45,.35,1);break;case DR.S:noise(1500,0,.16,.6);tone('triangle',190,0,.08,.4);break;case DR.C:noise(900,3000,.18,.7);break;case DR.R:tone('square',800,0,.04,.25);break;
+    case DR.CH:noise(7000,0,.04,.32);break;case DR.OH:noise(6000,0,.25,.28);break;case DR.CR:noise(4500,0,1.2,.25);break;case DR.RD:noise(5000,0,.4,.18);break;case DR.SH:noise(5000,0,.05,.22);break;
+    case DR.GL:noise(3000,8000,.12,.25);break;case DR.GS:noise(3000,8000,.04,.22);break;case DR.TH:tone('triangle',520,0,.12,.45);break;case DR.TL:tone('triangle',330,0,.15,.45);break;case DR.T1:tone('sine',180,110,.3,.7);break;case DR.T2:tone('sine',130,80,.3,.7);break;default:noise(3000,0,.05,.2)}}
+  else{const f=440*Math.pow(2,(n-69)/12),o=ac.createOscillator(),fl=ac.createBiquadFilter(),gg=ac.createGain(),dur=Math.max(.08,d);
+    const is808=kind==='bass'&&R.B.bassMode==='kick808';o.type=kind==='bass'?(is808?'sine':'sawtooth'):(R.B.chord===30||R.B.chord===81||R.B.chord===21||R.B.chord===23?'square':'triangle');
+    o.frequency.value=f;fl.type='lowpass';fl.frequency.value=kind==='bass'?(is808?400:700):(R.B.chord===30?1800:2400);const a=kind==='bass'?(is808?.8:.55):.11;
+    gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(a*vel,t+.01);gg.gain.setValueAtTime(a*vel*.8,t+Math.max(.02,dur*.6));gg.gain.exponentialRampToValueAtTime(.001,t+dur+.08);
+    o.connect(fl);fl.connect(gg);gg.connect(g);o.start(t);o.stop(t+dur+.1)}}
+function eventsSec(R){const sp=60/R.bpm,L=[];['drums','bass','chords'].forEach(k=>R.ev[k].forEach(x=>L.push({t:x.b*sp,k,n:x.n,v:x.v,d:x.d*sp})));return L.sort((a,b)=>a.t-b.t)}
+function master(ac){const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=4;const g=ac.createGain();g.gain.value=.8;c.connect(g);g.connect(ac.destination);return c}
+function playPrev(){stopPrev();try{PV.ctx=PV.ctx||new(window.AudioContext||window.webkitAudioContext)();PV.ctx.resume()}catch(e){toast('No puedo reproducir audio acá');return}
+  const R=BT.R,ac=PV.ctx,dst=master(ac);PV.list=eventsSec(R);PV.i=0;PV.t0=ac.currentTime+.1;PV.playing=true;$('#bt-play').textContent='Parar';
+  const total=R.bars*4*60/R.bpm;
+  PV.timer=setInterval(()=>{const now=ac.currentTime-PV.t0;while(PV.i<PV.list.length&&PV.list[PV.i].t<now+.25){const x=PV.list[PV.i++];voice(ac,dst,x.k,x.n,PV.t0+x.t,x.v,x.d,R)}
+    const bar=Math.floor(now/(4*60/R.bpm)),s=R.secs.find(z=>bar>=z.start&&bar<z.start+z.bars);$('#bt-now').textContent=s?`Sonando: ${s.name} · compás ${bar-s.start+1} de ${s.bars}`:'';
+    if(now>total+.5)stopPrev()},50)}
+function stopPrev(){clearInterval(PV.timer);PV.playing=false;const b=$('#bt-play');if(b)b.textContent='Escuchar';const n=$('#bt-now');if(n)n.textContent='';if(PV.ctx){try{PV.ctx.close()}catch(e){}PV.ctx=null}}
+function wavBlob(buf){const ch=buf.numberOfChannels,len=buf.length,sr=buf.sampleRate,data=new DataView(new ArrayBuffer(44+len*ch*2));let p=0;
+  const ws=s=>{for(const c of s)data.setUint8(p++,c.charCodeAt(0))},w32=n=>{data.setUint32(p,n,true);p+=4},w16=n=>{data.setUint16(p,n,true);p+=2};
+  ws('RIFF');w32(36+len*ch*2);ws('WAVE');ws('fmt ');w32(16);w16(1);w16(ch);w32(sr);w32(sr*ch*2);w16(ch*2);w16(16);ws('data');w32(len*ch*2);
+  const chs=[...Array(ch)].map((_,i)=>buf.getChannelData(i));for(let i=0;i<len;i++)for(let c=0;c<ch;c++){const s=Math.max(-1,Math.min(1,chs[c][i]));data.setInt16(p,s<0?s*32768:s*32767,true);p+=2}
+  return new Blob([data],{type:'audio/wav'})}
+async function renderWav(R){const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OC)throw new Error('offline');const dur=R.bars*4*60/R.bpm+1.5,sr=32000;
+  const ac=new OC(1,Math.ceil(dur*sr),sr),dst=master(ac);noiseBuf=null;eventsSec(R).forEach(x=>voice(ac,dst,x.k,x.n,x.t+.05,x.v,x.d,R));const b=await ac.startRendering();noiseBuf=null;return wavBlob(b)}
+/* UI */
+function beatTitle(){return(cur().title||'beat')}
+function rebuild(){const secs=beatSecs(BT.mode,BT.gen);BT.R=buildBeat({gen:BT.gen,bpm:BT.bpm,key:BT.key,seed:BT.seed,secs});
+  $('#bt-st').replaceChildren(...BT.R.secs.map(s=>{const c=el('span','lab pill',`${s.name} · ${s.bars}`);return c}));
+  const B=BT.R.B,prog=B.progs[BT.seed%B.progs.length];$('#bt-info').textContent=`${BT.R.bars} compases · ${fmt(BT.R.bars*4*60/BT.bpm)} · acordes: ${prog.map(([d,q])=>KEYS[(BT.key+d)%12]+(q.startsWith('m')&&q!=='M7'?'m':'')+(q==='7'||q==='m7'?'7':q==='M7'?'maj7':'')).join(' – ')}`;renderProfe()}
+function renderBeatView(){const l=cur();if(!BT.gen||BT.lid!==l.id){BT.gen=l.gen||'rap';BT.bpm=G().bpm;BT.lid=l.id;BT.mode=parseSecs(l.body).some(s=>s.n>0)&&/^\s*¡/m.test(l.body)?'letra':'std'}
+  $('#bt-gen').value=BT.gen;$('#bt-bpm').value=BT.bpm;$('#bt-key').value=BT.key;document.querySelectorAll('[data-bm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.bm===BT.mode));
+  $('#bt-for').textContent=`Para: ${l.title||'la letra abierta'}`;rebuild()}
+function renderProfe(){const g=BT.gen,B=BK[g],key=KEYS[BT.key]+' menor',secs=BT.R?BT.R.secs.map(s=>s.name).join(', '):'';
+  const steps=[`Bajá el .zip con el botón de arriba y pasalo a la compu. Hacé clic derecho y "Extraer todo".`,
+    `Abrí Mixcraft, creá un proyecto nuevo y poné el tempo en ${BT.bpm} BPM y la tonalidad en ${key}.`,
+    `Arrastrá el archivo "completo.mid" desde la carpeta de Windows a Mixcraft: batería, bajo y acordes entran cada uno en su pista. Arriba vas a ver marcadores con las partes (${secs}).`,
+    `En cada pista tocá el botón del instrumento y elegí el sonido: a la batería un kit de batería (si tenés Pro Studio, probá Acoustica Studio Drums), al bajo ${B.bassMode==='kick808'?'un sintetizador de bajo con mucho grave (808)':'un bajo eléctrico o sintetizado'} y a los acordes ${({4:'un piano eléctrico',89:'un pad oscuro',0:'un piano',21:'un acordeón o un lead de sintetizador',81:'un lead de sintetizador corto',30:'una guitarra distorsionada',23:'un acordeón o bandoneón'})[B.chord]||'un piano'}. Los nombres pueden variar según tu versión.`,
+    'Sumá loops de la Biblioteca (pestaña Library, abajo): buscá por género y arrastralos a pistas de audio, las que tienen un parlantito. Se ajustan solos al tempo.',
+    'Usá los marcadores para arreglar: en los estribillos sumá capas (un loop extra, otra percusión) y en las estrofas dejá espacio para la voz.',
+    'Mezcla básica: bombo y bajo bien presentes, acordes más bajos, un poco de reverb en los acordes y que ninguna pista llegue al rojo.',
+    'Grabá tu voz en una pista de audio nueva, con auriculares para que el beat no se meta en el micrófono.',
+    'Exportá con Mix Down a WAV (o MP3). Si lo querés en la Libreta, mandátelo al celu y cargalo con el +.'];
+  const box=$('#profe');box.replaceChildren();box.appendChild(el('h2','',`Profe de beats · ${GEN[g].n}`));const ol=el('ol','steps');steps.forEach(s=>ol.appendChild(el('li','',s)));box.appendChild(ol);
+  box.appendChild(el('h3','ph','Trucos del género'));const ul=el('ul','steps');B.tip.forEach(s=>ul.appendChild(el('li','',s)));box.appendChild(ul);
+  box.appendChild(el('p','m','Lo que hacés vos en Mixcraft (elegir sonidos, sumar loops, cambiar notas, arreglar) es lo que hace tuyo el beat. El MIDI es el punto de partida.'))}
+async function exportZip(btn){const dl=await dlP;if(!dl){toast('Bajar archivos no está disponible acá');return}const R=BT.R,B=R.B,t=fname(beatTitle());
+  const meta=metaTrack(R,beatTitle()),dr=noteTrack('Bateria',9,0,R.ev.drums),ba=noteTrack('Bajo',0,B.bass,R.ev.bass),ch=noteTrack('Acordes',1,B.chord,R.ev.chords);
+  const readme=`La Libreta del Flow - beat para Mixcraft\r\n\r\nTema: ${beatTitle()}\r\nGenero: ${GEN[R.gen].n}\r\nTempo: ${R.bpm} BPM\r\nTonalidad: ${KEYS[R.key]} menor\r\nEstructura: ${R.secs.map(s=>s.name+' ('+s.bars+')').join(', ')}\r\n\r\nArchivos:\r\n- ${t}-completo.mid: las tres partes juntas, con marcadores de cada seccion.\r\n- ${t}-bateria.mid, ${t}-bajo.mid, ${t}-acordes.mid: cada parte por separado.\r\n\r\nArrastra el completo a Mixcraft y elegi un instrumento para cada pista.\r\n`;
+  const old=btn.textContent;btn.disabled=true;btn.textContent='Armando…';
+  try{const z=zipBlob([{name:`${t}-completo.mid`,data:midiBytes([meta,dr,ba,ch])},{name:`${t}-bateria.mid`,data:midiBytes([meta,dr])},{name:`${t}-bajo.mid`,data:midiBytes([meta,ba])},{name:`${t}-acordes.mid`,data:midiBytes([meta,ch])},{name:'LEEME.txt',data:readme}]);
+    await dl.save({filename:`${t}-mixcraft.zip`,data:z});toast('Listo: abrilo en la compu')}
+  catch(e){console.error(e);const c=e&&e.code;toast(c==='declined'?'Descarga cancelada':c==='host_unavailable'?'Esta app no deja guardar archivos: abrí la Libreta en el navegador':'No pude armar el archivo')}finally{btn.disabled=false;btn.textContent=old}}
+$('#bt-gen').innerHTML=Object.entries(GEN).map(([k,g])=>`<option value="${k}">${g.n}</option>`).join('');
+$('#bt-key').innerHTML=KEYS.map((k,i)=>`<option value="${i}">${k} menor</option>`).join('');
+$('#bt-gen').addEventListener('change',e=>{BT.gen=e.target.value;BT.bpm=GEN[BT.gen].bpm;$('#bt-bpm').value=BT.bpm;stopPrev();rebuild()});
+$('#bt-bpm').addEventListener('change',e=>{BT.bpm=Math.max(50,Math.min(200,+e.target.value||90));e.target.value=BT.bpm;stopPrev();rebuild()});
+$('#bt-key').addEventListener('change',e=>{BT.key=+e.target.value;stopPrev();rebuild()});
+document.querySelectorAll('[data-bm]').forEach(b=>b.onclick=()=>{BT.mode=b.dataset.bm;document.querySelectorAll('[data-bm]').forEach(x=>x.setAttribute('aria-pressed',x===b));stopPrev();rebuild()});
+$('#bt-var').onclick=()=>{BT.seed=1+Math.floor(Math.random()*1e6);stopPrev();rebuild();toast('Variación nueva')};
+$('#bt-play').onclick=()=>{if(PV.playing)stopPrev();else playPrev()};
+$('#bt-zip').onclick=()=>exportZip($('#bt-zip'));
+$('#bt-wav').onclick=async()=>{const b=$('#bt-wav'),old=b.textContent;b.disabled=true;b.textContent='Renderizando…';
+  try{const w=await renderWav(BT.R);beats.push({name:`${beatTitle()} (maqueta MIDI)`,url:URL.createObjectURL(w)});renderBeats();$('#bsel').value=String(beats.length-1);selBeat();toast('Cargado en el reproductor de abajo')}
+  catch(e){toast('No pude generar el audio acá')}finally{b.disabled=false;b.textContent=old}};
+
+/* ---------- estilo y ajustes ---------- */
+function syncCfg(){$('#cf-estilo').checked=!!S.cfg.estilo&&!!(S.perfil&&S.perfil.resumen);$('#cf-estilo').disabled=!(S.perfil&&S.perfil.resumen);$('#cf-jur').checked=!!S.cfg.jurado;
+  $('#flowbtn').setAttribute('aria-pressed',!!S.cfg.flow);$('#legend .fx').hidden=!S.cfg.flow}
+$('#cf-estilo').addEventListener('change',e=>{S.cfg.estilo=e.target.checked;saveCfg()});
+$('#cf-jur').addEventListener('change',e=>{S.cfg.jurado=e.target.checked;saveCfg();toast(S.cfg.jurado?'Jurado activado: tarda más, sale mejor':'Jurado apagado')});
+function ownText(){return Object.values(S.letras).filter(l=>!l.ai&&l.body.trim()).sort((a,b)=>b.up-a.up)}
+function renderPerfil(){const el=$('#perfil'),p=S.perfil,own=ownText(),bars=own.reduce((a,l)=>a+l.body.split('\n').filter(x=>x.trim()&&!/^\s*¡/.test(x)).length,0);
+  el.innerHTML=`<div class="pfh"><b>Tu estilo</b><button class="mini" id="pf-go">${p&&p.resumen?'Actualizar':'Aprender mi estilo'}</button></div>`+
+    (p&&p.resumen?`<p class="pfr"></p><div class="row pfc"></div><p class="m">Aprendido de ${p.n||'?'} letras · ${ago(p.ts)}</p>`:`<p class="m">El socio lee tus letras (${own.length} propias, ${bars} barras) y arma un perfil de cómo escribís. Cuantas más letras tuyas tengas, mejor sale. Las de "Tema completo" no cuentan.</p>`);
+  if(p&&p.resumen){el.querySelector('.pfr').textContent=p.resumen;const c=el.querySelector('.pfc');[...(p.palabras||[]).slice(0,10)].forEach(w=>{const s=document.createElement('span');s.className='lab pill';s.textContent=w;c.appendChild(s)})}
+  $('#pf-go').onclick=()=>learnStyle(bars)}
+async function learnStyle(bars){if(bars<8){toast('Necesito al menos 8 barras tuyas guardadas');return}
+  const s=await sampleP;if(!s){toast('La IA no está disponible acá');return}const b=$('#pf-go');b.disabled=true;b.textContent='Leyendo tus letras…';
+  try{const own=ownText().slice(0,12);let lines=0;const parts=[];for(const l of own){const t=l.body.split('\n').filter(x=>x.trim()).slice(0,40);if(lines+t.length>320)break;lines+=t.length;parts.push(`[${(GEN[l.gen]||GEN.rap).n}${l.title?' · '+l.title:''}]\n${t.join('\n')}`)}
+    const an=analyze(parts.join('\n')),bl=an.lines.filter(x=>x.ws.length),avg=bl.length?Math.round(bl.reduce((a,x)=>a+x.syl,0)/bl.length):0;
+    const r=await callJSON(s,`Analizá estas letras escritas por un artista urbano argentino y armá un perfil de su estilo para que otro escritor pueda escribir como él. Sé concreto y específico de ESTAS letras, nada genérico. Promedio de sílabas por barra: ${avg}.\n\n${parts.join('\n\n')}\n\nRespondé SOLO JSON válido: {"resumen":"2 o 3 frases sobre su voz, actitud y forma de escribir","rasgos":["rasgo concreto de escritura"],"palabras":["palabras y expresiones típicas suyas, textuales"],"temas":["temas recurrentes"],"rimas":"cómo rima: tipo, densidad y esquemas","evitar":["cosas que no hace o que le quedan flojas"]}`);
+    if(!r||!r.resumen)throw 0;S.perfil=Object.assign(r,{ts:Date.now(),n:parts.length});S.cfg.estilo=true;savePerfil();saveCfg();syncCfg();renderPerfil();toast('Listo: el socio ya conoce tu estilo')}
+  catch(e){toast(e&&e.code==='rate_limited'?'Esperá un toque y probá de nuevo':'No pude armar el perfil. Probá de nuevo');b.disabled=false;b.textContent='Aprender mi estilo'}}
+/* ---------- arranque ---------- */
+loadEditor();renderIdeas();renderLetras();syncCfg();renderPerfil();
+}
+</script>
+</body>
+</html>

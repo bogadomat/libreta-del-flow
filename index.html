@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Libreta del Flow</title>
+<meta name="theme-color" content="#1d1820">
+<meta name="description" content="Tu libreta de rimas: escribí, marcá rimas, armá beats y temas con tu socio.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<script>
+  // Dirección de la Libreta dentro de Claude
+  const LIBRETA = 'https://claude.ai/artifact/J6NGxEUDQNDaHs59DfDp2d';
+  const comoApp = matchMedia('(display-mode: standalone)').matches || new URLSearchParams(location.search).has('app');
+  if (comoApp) location.replace(LIBRETA);
+</script>
+<style>
+:root{--bg:#1d1820;--ink:#f2ece5;--mute:#ada3b2;--acc:#ff5a40}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 30% 20%,#362a3d,var(--bg) 70%);color:var(--ink);font:17px/1.55 Archivo,system-ui,sans-serif;display:grid;place-items:center;padding:28px 18px}
+main{max-width:440px;text-align:center}
+img{width:148px;height:148px;filter:drop-shadow(0 14px 24px #0008)}
+h1{font:400 clamp(34px,9vw,46px)/1.05 'Permanent Marker',cursive;margin:14px 0 6px;transform:rotate(-2deg)}
+h1 span{color:var(--acc)}
+p{color:var(--mute);margin:8px 0}
+.btn{display:block;width:100%;min-height:52px;margin:12px 0 0;border:0;border-radius:14px;background:var(--acc);color:#fff;font:700 18px Archivo,sans-serif;text-decoration:none;line-height:52px;cursor:pointer}
+.btn.ghost{background:transparent;border:2px solid #4a3f50;color:var(--ink)}
+.btn[hidden]{display:none}
+ol{text-align:left;color:var(--ink);padding-left:22px}
+li{margin:6px 0}
+small{display:block;color:var(--mute);margin-top:18px;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <img src="icons/icon-512.png" alt="Ícono de La Libreta del Flow">
+  <h1>La Libreta <span>del Flow</span></h1>
+  <p>Tu libreta de rimas: escribí, marcá rimas, armá temas y beats con tu socio.</p>
+  <button class="btn" id="instalar" hidden>Instalar en el celu</button>
+  <a class="btn ghost" id="abrir" href="https://claude.ai/artifact/J6NGxEUDQNDaHs59DfDp2d">Abrir la Libreta</a>
+  <div id="pasos">
+    <p style="margin-top:22px">Para instalarla con el ícono:</p>
+    <ol>
+      <li>Abrí esta página en <b>Chrome</b>.</li>
+      <li>Tocá el menú <b>⋮</b> de arriba a la derecha.</li>
+      <li>Elegí <b>"Instalar app"</b> o <b>"Agregar a pantalla principal"</b>.</li>
+    </ol>
+  </div>
+  <small>Al tocar el ícono se abre la Libreta en Claude, con el socio y tus letras sincronizadas. Necesitás internet y tu sesión de Claude iniciada.</small>
+</main>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+  let evento = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); evento = e; document.getElementById('instalar').hidden = false; });
+  document.getElementById('instalar').onclick = async () => { if (!evento) return; evento.prompt(); await evento.userChoice; evento = null; document.getElementById('instalar').hidden = true; };
+  addEventListener('appinstalled', () => { document.getElementById('pasos').hidden = true; });
+</script>
+</body>
+</html>
